@@ -88,8 +88,11 @@ test('shared settings only write on explicit apply, propagate subscriptions, and
   subscription({ val: () => null });
   await window.appSettings.ready;
   assert.deepEqual(writes, []);
+  assert.deepEqual(window.appSettings.current, model.WINTER);
+  assert.equal(styles.get('--yellow'), model.WINTER.colors.khali);
+  subscription({ val: () => ({ season: 'christmas' }) });
   assert.equal(styles.get('--site-bg-bottom'), '#e4eae0');
-  subscription({ val: () => ({ colors: { khali: '#112233', lewis: '#AABBCC' }, house: 'cat-house' }) });
+  subscription({ val: () => ({ season: 'christmas', colors: { khali: '#112233', lewis: '#AABBCC' }, house: 'cat-house' }) });
   assert.equal(window.appSettings.current.house, 'cat-house');
   assert.equal(styles.get('--yellow'), '#112233');
   assert.equal(styles.get('--lewis-rgb'), '170, 187, 204');
@@ -109,4 +112,36 @@ test('base colour changes preserve personal accents and other settings', () => {
  const next = model.normalize({ colors: { base: '#336699' } });
  assert.deepEqual(model.changes(previous, next), { 'colors/base': '#336699' });
  assert.equal(model.normalize({colors:{base:'invalid'}}).colors.base, '#719783');
+});
+
+test('winter starts separately from the existing christmas colours and portal', () => {
+  const stored = { colors: { base: '#427C78', khali: '#C75678' }, house: 'temple' };
+  const previous = model.presets(stored);
+  assert.equal(previous.season, 'winter');
+  assert.deepEqual(previous.christmas, model.normalize(stored));
+  assert.deepEqual(previous.winter, model.WINTER);
+  const draft = model.presets(stored);
+  draft.winter.colors.base = '#ACEAFF';
+  draft.winter.house = 'cat-house';
+  assert.deepEqual(model.presetChanges(previous, draft), {
+    'winter/colors/base': '#ACEAFF', 'winter/house': 'cat-house',
+  });
+  draft.season = 'christmas';
+  assert.deepEqual(model.presetChanges(previous, draft), { season: 'christmas' });
+});
+
+test('switching back restores winter customizations and leaves christmas intact', () => {
+  const stored = { season: 'christmas', winter: { colors: { lewis: '#4488FF' }, house: 'cat-house' } };
+  const previous = model.presets(stored);
+  const draft = model.presets(stored);
+  assert.deepEqual(model.presetChanges(previous, draft), {});
+  draft.christmas.colors.base = '#456654';
+  assert.deepEqual(model.presetChanges(previous, draft), { 'colors/base': '#456654' });
+  draft.season = 'winter';
+  const updates = model.presetChanges(previous, draft);
+  assert.deepEqual(updates, { season: 'winter' });
+  const restored = model.presets({ ...stored, ...updates });
+  assert.equal(restored.winter.colors.lewis, '#4488FF');
+  assert.equal(restored.winter.house, 'cat-house');
+  assert.deepEqual(restored.christmas, model.DEFAULTS);
 });

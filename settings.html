@@ -5,7 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>settings 🤍</title>
-<meta name="theme-color" content="#E4EAE0" />
+<meta name="theme-color" content="#DDF3FF" />
 <script src="assets/js/session-appearance.js?v=3"></script>
 <script defer src="assets/js/settings-appearance.js?v=2"></script>
 <link rel="icon" href="assets/images/optimized/pakku.webp" />
@@ -15,15 +15,15 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito+Sans:wght@400;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" />
 <link rel="stylesheet" href="assets/css/base.css?v=19" />
-<link rel="stylesheet" href="assets/css/seasonal-theme.css?v=4" />
-<link rel="stylesheet" href="assets/css/settings.css?v=3" />
-<script src="assets/js/seasonal-theme.js?v=3"></script>
+<link rel="stylesheet" href="assets/css/seasonal-theme.css?v=5" />
+<link rel="stylesheet" href="assets/css/settings.css?v=4" />
+<script src="assets/js/seasonal-theme.js?v=4"></script>
 </head>
 <body>
 <main class="settings-page">
   <a class="back-link" href="index.html">← home</a>
   <h1>settings</h1>
-  <p class="settings-intro">change colours and pakku's house across devices</p>
+  <p class="settings-intro">choose a shared theme, colours and pakku’s house</p>
   <form id="appearance-form" aria-labelledby="appearance-title">
   <section class="appearance-section">
     <div class="appearance-copy">
@@ -41,6 +41,14 @@
   </form>
   <form id="settings-form">
     <fieldset id="settings-fields" disabled>
+      <section class="season-section" aria-labelledby="season-title">
+        <h2 id="season-title">seasonal background</h2>
+        <div class="season-options">
+          <label><input type="radio" name="season" value="winter" /><span><i class="winter-preview" aria-hidden="true"></i>winter</span></label>
+          <label><input type="radio" name="season" value="christmas" /><span><img src="assets/images/capybara-christmas-pattern.jpg" alt="" />christmas</span></label>
+        </div>
+        <p class="settings-intro">each theme remembers its own colours and house.</p>
+      </section>
       <section aria-labelledby="colours-title">
         <h2 id="colours-title">colours</h2>
         <div class="colour-rows">
@@ -62,6 +70,7 @@
       <section class="house-section" aria-labelledby="house-title">
         <h2 id="house-title">pakku’s house</h2>
         <div class="house-options">
+          <label class="house-option"><input type="radio" name="house" value="ice-palace" /><span class="house-preview"><img src="assets/images/optimized/ice-palace.webp" alt="an ice palace with a white kitten" /></span><span class="house-caption">ice palace</span></label>
           <label class="house-option"><input type="radio" name="house" value="christmas-tree" /><span class="house-preview"><img src="assets/images/optimized/christmas-cat-tree.webp" alt="a snowy christmas tree with red ornaments and a golden cat" /></span><span class="house-caption">christmas tree</span></label>
           <label class="house-option"><input type="radio" name="house" value="temple" /><span class="house-preview"><img src="assets/images/optimized/chinese-temple.webp" alt="A Chinese temple" /></span><span class="house-caption">temple</span></label>
           <label class="house-option"><input type="radio" name="house" value="cat-house" /><span class="house-preview"><img src="assets/images/optimized/cat-house.webp" alt="A little cat house" /></span><span class="house-caption">cat house</span></label>
@@ -82,8 +91,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script defer src="assets/js/config.js?v=2"></script>
-<script defer src="assets/js/settings-model.js?v=9"></script>
-<script defer src="assets/js/shared-settings.js?v=6"></script>
-<script defer src="assets/js/settings.js?v=4"></script>
+<script defer src="assets/js/settings-model.js?v=10"></script>
+<script defer src="assets/js/shared-settings.js?v=7"></script>
+<script defer src="assets/js/settings.js?v=5"></script>
 </body>
 </html>

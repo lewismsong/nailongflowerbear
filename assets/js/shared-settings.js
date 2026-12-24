@@ -3,7 +3,7 @@
 
   const { normalize, normalizeHex, DEFAULTS } = SettingsModel;
   const root = document.documentElement;
-  let current = normalize(null);
+  let current = SettingsModel.presets(null);
   let sourceValue = null;
   let reference = null;
   let ready = false;
@@ -37,6 +37,8 @@
   }
 
   function applyColors(value) {
+    const winter = current.season === "winter";
+    if (winter) value = current.winter;
     const customKhali = normalizeHex(value?.colors?.khali);
     const customLewis = normalizeHex(value?.colors?.lewis);
     const base = normalizeHex(value?.colors?.base) || DEFAULTS.colors.base;
@@ -67,6 +69,18 @@
       "--dark-surface": blend(base, "#393D3A", 0.87),
       "--dark-edge": "rgba(225, 230, 226, 0.16)",
     };
+    if (winter) {
+      properties["--ice-top"] = blend(base, "#ECFAFF", .84);
+      properties["--ice-bottom"] = blend(base, "#D7EAFF", .55);
+      properties["--ice-tint"] = rgb(base);
+      for (const [name, color, deep] of [["accent", customKhali, "#564596"], ["lewis", customLewis, "#145A88"]]) {
+        const personal = name === "accent" ? "khali" : "lewis";
+        const ink = appearance === "dark" ? blend(color, "#FFFFFF", .50)
+          : color === SettingsModel.WINTER.colors[personal] ? deep : mix(color, 0, .55);
+        properties[name === "accent" ? "--yellow-deep" : "--blue-deep"] = ink;
+        properties["--" + name + "-deep-rgb"] = rgb(ink);
+      }
+    }
     for (const [property, color] of Object.entries(properties)) {
       if (color) root.style.setProperty(property, color);
       else root.style.removeProperty(property);
@@ -92,7 +106,8 @@
   }
 
   window.appSettings = {
-    get current() { return normalize(current); },
+    get current() { return normalize(current[current.season]); },
+    get presets() { return SettingsModel.presets(sourceValue); },
     ready: readyPromise,
     async apply(updates) {
       await readyPromise;
@@ -109,15 +124,9 @@
     reference.on("value", snapshot => {
       const value = snapshot.val();
       sourceValue = value;
-      current = normalize(value);
+      current = SettingsModel.presets(value);
+      window.setSiteSeason?.(current.season);
       applyColors(value);
-      // unset accents follow the seasonal palette rather than freezing its defaults.
-      const palette = getComputedStyle(root);
-      for (const [person, property] of [["khali", "--yellow"], ["lewis", "--blue"]]) {
-        if (!normalizeHex(value?.colors?.[person])) {
-          current.colors[person] = normalizeHex(palette.getPropertyValue(property)) || DEFAULTS.colors[person];
-        }
-      }
       document.getElementById("shared-settings-error")?.remove();
       ready = true;
       resolveReady(window.appSettings.current);

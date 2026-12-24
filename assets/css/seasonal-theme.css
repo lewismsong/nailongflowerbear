@@ -17,8 +17,8 @@
 [data-season="birthday"] .floor-leaf::after { display: none; }
 [data-season="birthday"] .bear-tab-image { border-color: #DFABC9; box-shadow: 0 3px 12px rgba(151,83,118,.15); }
 
-[data-season="christmas"] .floor-leaf { width: 12px; height: 12px; background: #fff; clip-path: polygon(42% 0,58% 0,58% 32%,83% 17%,91% 31%,66% 46%,100% 46%,100% 60%,66% 60%,91% 76%,83% 90%,58% 75%,58% 100%,42% 100%,42% 75%,17% 90%,9% 76%,34% 60%,0 60%,0 46%,34% 46%,9% 31%,17% 17%,42% 32%); filter: drop-shadow(0 1px 1px rgba(71,102,86,.22)); }
-[data-season="christmas"] .floor-leaf::after { display: none; }
+:is([data-season="christmas"], [data-season="winter"]) .floor-leaf { width: 12px; height: 12px; background: #fff; clip-path: polygon(42% 0,58% 0,58% 32%,83% 17%,91% 31%,66% 46%,100% 46%,100% 60%,66% 60%,91% 76%,83% 90%,58% 75%,58% 100%,42% 100%,42% 75%,17% 90%,9% 76%,34% 60%,0 60%,0 46%,34% 46%,9% 31%,17% 17%,42% 32%); filter: drop-shadow(0 1px 1px rgba(71,102,86,.22)); }
+:is([data-season="christmas"], [data-season="winter"]) .floor-leaf::after { display: none; }
 
 /* a lightweight, still strand that never intercepts taps or dragging. */
 [data-season="christmas"] body { padding-top: calc(38px + env(safe-area-inset-top, 0px)); }
@@ -36,4 +36,97 @@
 
 [data-season="christmas"][data-appearance="dark"] body::before {
   filter: drop-shadow(0 0 5px rgba(255, 224, 144, .78)) drop-shadow(0 0 11px rgba(255, 190, 91, .42));
+}
+
+/* frosted glass over a quiet blue sky */
+:root[data-season="winter"] {
+  --bg-top: var(--ice-top, #dcf2ff);
+  --bg-bottom: var(--ice-bottom, #b4dbff);
+  --deep: #193e68;
+  --text: #203f60;
+  --muted: #415e7e;
+  --surface-warm: #f6fcff;
+  --card: #f5fcff92;
+  --card-edge: #467ab63b;
+  --yellow: #a69ceb;
+  --yellow-deep: #564596;
+  --blue: #61bce9;
+  --blue-deep: #145a88;
+  --accent-rgb: 166,156,235;
+  --lewis-rgb: 97,188,233;
+  --accent-deep-rgb: 86,69,150;
+  --lewis-deep-rgb: 20,90,136;
+  --glass: #f6fcffce;
+  --frost: #ffffffda;
+  --ice-shadow: #376da326;
+  --winter-sky: radial-gradient(ellipse at 15% 12%, #faffffbc, transparent 53%),
+    radial-gradient(ellipse at 92% 92%, #dedfff9e, transparent 56%),
+    linear-gradient(160deg, var(--bg-top), var(--bg-bottom) 63%, #d7f7ff);
+  --fringe: clamp(52px, 5.7vw, 82px);
+}
+:root[data-season="winter"][data-appearance="dark"] {
+  --bg-top: #233e61;
+  --bg-bottom: #102440;
+  --deep: #f3faff;
+  --text: #e2f4ff;
+  --muted: #bdd6ed;
+  --surface-warm: #1b3552;
+  --card: #9fdcff17;
+  --card-edge: #9ed4ff42;
+  --dark-panel: #203754;
+  --dark-panel-raised: #294664;
+  --dark-panel-text: #e2f4ff;
+  --dark-panel-muted: #b2cde6;
+  --glass: #172e4cd6;
+  --frost: #b3e1ff4a;
+  --ice-shadow: #06193142;
+  --winter-sky: radial-gradient(ellipse at 0 15%, rgba(var(--ice-tint,137,200,255),.18), transparent 55%),
+    radial-gradient(ellipse at 90% 84%, #55528a59, transparent 55%), linear-gradient(155deg,var(--bg-top),var(--bg-bottom));
+}
+:root[data-season="winter"] body {
+  padding-top: calc(var(--fringe) * .46 + env(safe-area-inset-top, 0px));
+  background: var(--winter-sky) fixed;
+}
+:root[data-season="winter"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2147483646;
+  height: calc(var(--fringe) + env(safe-area-inset-top, 0px));
+  background: url("../images/winter-icicles.svg") repeat-x center bottom / auto var(--fringe),
+    linear-gradient(#f6ffff, #f6ffff) top / 100% calc(env(safe-area-inset-top, 0px) + 2px) no-repeat;
+  filter: drop-shadow(0 3px 3px #4983bc38);
+  pointer-events: none;
+  user-select: none;
+}
+:root[data-season="winter"][data-appearance="dark"] body::before {
+  filter: brightness(.76) saturate(1.4) drop-shadow(0 3px 6px #8ee5ff35);
+}
+:root[data-season="winter"] .cols {
+  border-color: var(--frost);
+  background: linear-gradient(145deg, var(--glass), var(--card));
+  box-shadow: inset 0 1px 1px var(--frost), 0 12px 42px var(--ice-shadow);
+}
+:root[data-season="winter"] :is(.col-right,.quick-notes,.bear-tab-image) { border-color: var(--card-edge); }
+:root[data-season="winter"] .bear-tab-image { box-shadow: 0 3px 10px var(--ice-shadow); }
+:root[data-season="winter"] #beacon:not(:disabled):not(.on-call) {
+  color: #19395e;
+  background: radial-gradient(ellipse at 34% 18%, #fff 0%, #e6fbff 18%, #bdeaff 44%, #89ccff 70%, #afaaf4 100%);
+  border: 2px solid #fff;
+  box-shadow: inset 0 -6px 16px #568ce457, inset 0 4px 9px white, 0 8px 36px #5baff858;
+  animation: none;
+}
+:root[data-season="winter"] #beacon.on-call { background: var(--card); }
+:root[data-season="winter"] .world-map { background: var(--card); }
+:root[data-season="winter"] .floor-leaf { width: 16px; height: 16px; }
+:root[data-season="winter"] .pakku-house-page { --room-frame: #96c7eb; --room-frame-dark: #5486bd; --room-edge: #b7d9ef; }
+:root[data-season="winter"] .daisy-park { border-color: #9bcdec; box-shadow: 0 5px 0 #5486bd,0 12px 24px var(--ice-shadow); }
+:root[data-season="winter"] :is(.toy-slot, .park-toys button) { background: var(--glass); border-color: var(--card-edge); }
+:root[data-season="winter"] .toy-slot.selected { border-color: var(--blue-deep); }
+:root[data-season="winter"] .settings-footer { max-width: calc(100vw - 40px); background: var(--surface-warm); padding: 9px; border-radius: 18px; box-shadow: 0 4px 18px var(--ice-shadow); }
+:root[data-season="winter"] { scroll-padding-top: calc(var(--fringe) + env(safe-area-inset-top, 0px)); }
+@media (max-width: 600px) {
+  :root[data-season="winter"] body { background-attachment: scroll; }
+  :root[data-season="winter"] .cols { margin-top: -12px; }
+  :root[data-season="winter"] .pixel-house[data-house="ice-palace"] { width: clamp(92px, 28vw, 120px); aspect-ratio: 268 / 320; }
 }

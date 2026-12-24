@@ -60,3 +60,15 @@ dialog::backdrop { background: rgba(74,53,36,.18); }
 :root[data-appearance="dark"] .colour-controls input { background: rgba(225,230,226,.08); }
 :root[data-appearance="dark"] dialog::backdrop { background: rgba(11,13,12,.62); }
 @media (max-width: 380px) { .settings-page { padding-inline: 18px; } .colour-rows { padding-inline: 12px; } .colour-controls { gap: 8px; } .house-options { gap: 8px; } .house-preview { padding: 6px; } .settings-footer { right: 18px; } }
+
+.season-section { margin-top: 24px; }
+.season-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.season-options label { position: relative; cursor: pointer; }
+.season-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.season-options span { display: block; text-align: center; font-size: 14px; font-weight: 700; padding: 5px 5px 9px; border: 2px solid var(--card-edge); background: var(--card); border-radius: 16px; }
+.season-options input:checked + span { border-color: var(--blue-deep); }
+.season-options input:checked + span::after { content: " ✓"; }
+.season-options input:focus-visible + span { outline: 2px solid var(--yellow-deep); outline-offset: 3px; }
+.season-options img, .winter-preview { display: block; width: 100%; height: clamp(66px, 18vw, 98px); object-fit: cover; border-radius: 10px; margin-bottom: 7px; }
+.winter-preview { background: url("../images/winter-icicles.svg") center top / auto 43px repeat-x, linear-gradient(150deg,#eafcff,#a9d9ff 62%,#dcdfff); }
+.season-section .settings-intro { margin-top: 8px; }

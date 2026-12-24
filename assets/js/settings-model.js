@@ -2,7 +2,9 @@
   "use strict";
 
   const DEFAULTS = { colors: { khali: "#CF6265", lewis: "#63977B", base: "#719783" }, house: "christmas-tree" };
+  const WINTER = { colors: { khali: "#A69CEB", lewis: "#61BCE9", base: "#89C8FF" }, house: "ice-palace" };
   const HOUSES = {
+    "ice-palace": { label: "ice palace", image: "assets/images/optimized/ice-palace.webp" },
     "christmas-tree": { label: "christmas tree", image: "assets/images/optimized/christmas-cat-tree.webp" },
     temple: { label: "temple", image: "assets/images/optimized/chinese-temple.webp" },
     "cat-house": { label: "cat house", image: "assets/images/optimized/cat-house.webp" },
@@ -15,11 +17,11 @@
     return /^[\da-f]{6}$/i.test(hex) ? "#" + hex.toUpperCase() : null;
   }
 
-  function normalize(value) {
+  function normalize(value, defaults = DEFAULTS) {
     return {
-      colors: Object.fromEntries(Object.entries(DEFAULTS.colors).map(([person, color]) =>
+      colors: Object.fromEntries(Object.entries(defaults.colors).map(([person, color]) =>
         [person, normalizeHex(value?.colors?.[person]) || color])),
-      house: Object.hasOwn(HOUSES, value?.house) ? value.house : DEFAULTS.house,
+      house: Object.hasOwn(HOUSES, value?.house) ? value.house : defaults.house,
     };
   }
 
@@ -32,7 +34,27 @@
     return updates;
   }
 
-  const model = { DEFAULTS, HOUSES, normalizeHex, normalize, changes };
+  // the original settings paths retain the existing christmas palette and house.
+  function presets(value) {
+    return {
+      season: value?.season === "christmas" ? "christmas" : "winter",
+      christmas: normalize(value),
+      winter: normalize(value?.winter, WINTER),
+    };
+  }
+
+  function presetChanges(previous, next) {
+    const updates = {};
+    if (previous.season !== next.season) updates.season = next.season;
+    const season = next.season;
+    const prefix = season === "winter" ? "winter/" : "";
+    for (const [key, value] of Object.entries(changes(previous[season], next[season]))) {
+      updates[prefix + key] = value;
+    }
+    return updates;
+  }
+
+  const model = { DEFAULTS, WINTER, HOUSES, normalizeHex, normalize, changes, presets, presetChanges };
   globalThis.SettingsModel = model;
   if (typeof module !== "undefined") module.exports = model;
 })();

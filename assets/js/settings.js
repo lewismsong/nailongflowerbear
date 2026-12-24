@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const { normalizeHex, normalize, changes } = SettingsModel;
+  const { normalizeHex, presetChanges } = SettingsModel;
   const form = document.getElementById("settings-form");
   const fields = document.getElementById("settings-fields");
   const applyButton = document.getElementById("apply-settings");
@@ -13,7 +13,20 @@
   const brightness = document.getElementById("colour-brightness");
   const people = ["khali", "lewis", "base"];
   let baseline;
+  let selection;
   let draft;
+  function loadPresets() {
+    baseline = window.appSettings.presets;
+    selection = window.appSettings.presets;
+    draft = selection[selection.season];
+    renderDraft();
+  }
+  form.querySelectorAll('input[name="season"]').forEach(input => input.addEventListener("change", () => {
+    selection.season = input.value;
+    draft = selection[input.value];
+    renderDraft();
+    message("apply saves the selected theme, its colours and its house.");
+  }));
   let saving = false;
   let editingPerson;
   let hue = 0;
@@ -30,7 +43,7 @@
   }
 
   function updateApply() {
-    applyButton.disabled = saving || !baseline || !validInputs() || !Object.keys(changes(baseline, draft)).length;
+    applyButton.disabled = saving || !baseline || !validInputs() || !Object.keys(presetChanges(baseline, selection)).length;
   }
 
   function setColour(person, colour, updateInput = true) {
@@ -43,6 +56,7 @@
   }
 
   function renderDraft() {
+    form.querySelector(`input[name="season"][value="${selection.season}"]`).checked = true;
     for (const person of people) setColour(person, draft.colors[person]);
     form.querySelector(`input[name="house"][value="${draft.house}"]`).checked = true;
     updateApply();
@@ -168,8 +182,8 @@
   form.addEventListener("submit", async event => {
     event.preventDefault();
     if (applyButton.disabled) return;
-    if (!window.confirm("Apply these settings? This will change the colours and Pakku’s house across all your devices. Are you sure?")) return;
-    const updates = changes(baseline, draft);
+    if (!window.confirm("apply this theme, its colours and pakku’s house across your devices?")) return;
+    const updates = presetChanges(baseline, selection);
     saving = true;
     fields.disabled = true;
     cancelButton.setAttribute("aria-disabled", "true");
@@ -177,9 +191,7 @@
     message("applying your settings…");
     try {
       await window.appSettings.apply(updates);
-      baseline = window.appSettings.current;
-      draft = normalize(baseline);
-      renderDraft();
+      loadPresets();
       message("applied — your settings are synced across devices.");
     } catch (error) {
       console.error("could not apply settings:", error);
@@ -192,25 +204,21 @@
     }
   });
 
-  window.addEventListener("app-settings-change", event => {
+  window.addEventListener("app-settings-change", () => {
     if (!baseline || saving) return;
-    const dirty = !validInputs() || Object.keys(changes(baseline, draft)).length;
+    const dirty = !validInputs() || Object.keys(presetChanges(baseline, selection)).length;
     if (dirty) {
       message("settings changed on another device. your draft is kept; apply will save only your edits.");
     } else {
-      baseline = normalize(event.detail);
-      draft = normalize(baseline);
-      renderDraft();
+      loadPresets();
       message("settings updated from another device.");
     }
   });
   window.addEventListener("app-settings-error", () => message("couldn't sync settings — check your connection and reload to try again.", true));
 
-  window.appSettings.ready.then(settings => {
-    baseline = normalize(settings);
-    draft = normalize(baseline);
+  window.appSettings.ready.then(() => {
     fields.disabled = false;
-    renderDraft();
+    loadPresets();
     message("");
   }).catch(error => {
     console.error("could not load settings:", error);

@@ -112,9 +112,9 @@
 :root[data-season="winter"] .bear-tab-image { box-shadow: 0 3px 10px var(--ice-shadow); }
 :root[data-season="winter"] #beacon:not(:disabled):not(.on-call) {
   color: #19395e;
-  background: radial-gradient(ellipse at 34% 18%, #fff 0%, #e6fbff 18%, #bdeaff 44%, #89ccff 70%, #afaaf4 100%);
-  border: 2px solid #fff;
-  box-shadow: inset 0 -6px 16px #568ce457, inset 0 4px 9px white, 0 8px 36px #5baff858;
+  background: linear-gradient(160deg, #c6eaff, #a9d5fa 64%, #afc9f6);
+  border: 2px solid var(--frost);
+  box-shadow: 0 5px 14px var(--ice-shadow);
   animation: none;
 }
 :root[data-season="winter"] #beacon.on-call { background: var(--card); }

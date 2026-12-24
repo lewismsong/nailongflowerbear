@@ -4,7 +4,7 @@
 <script src="assets/js/profile-route.js?v=2"></script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>toronto 🇨🇦</title>
+<title>canada 🇨🇦</title>
 <meta name="theme-color" content="#DDF3FF" />
 <script src="assets/js/session-appearance.js?v=3"></script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🇨🇦</text></svg>" />
@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="assets/css/base.css?v=19" />
 <link rel="stylesheet" href="assets/css/pixel-companions.css?v=11" />
 <link rel="stylesheet" href="assets/css/france.css?v=12" />
-<link rel="stylesheet" href="assets/css/trips.css?v=6" />
+<link rel="stylesheet" href="assets/css/trips.css?v=7" />
 <link rel="stylesheet" href="assets/css/seasonal-theme.css?v=6" />
 <script src="assets/js/seasonal-theme.js?v=4"></script>
 </head>
@@ -27,12 +27,12 @@
   <header class="france-header">
     <div class="france-heading">
       <p class="france-eyebrow">🐻‍❄️ + 🐻 go to</p>
-      <h1>toronto</h1>
+      <h1>canada</h1>
       <p class="france-sub trip-dates" id="trip-dates" contenteditable="true" role="textbox"
          aria-label="trip dates" spellcheck="false"
-         data-placeholder="dates tbd, tap to set them"></p>
+         data-placeholder="tap to set dates">jan 13, 2027 · return tbd</p>
     </div>
-    <div class="france-count" id="france-count" aria-live="polite"></div>
+    <div class="france-count" id="canada-countdown" aria-live="polite"></div>
   </header>
 
   <section class="itinerary" aria-labelledby="itinerary-title">
@@ -50,6 +50,7 @@
       </div>
     </div>
     <ol class="days" id="days"></ol>
+    <button type="button" class="itinerary-toggle" id="add-day" aria-controls="days" disabled>+ add day</button>
   </section>
 
   <section class="resv" aria-labelledby="reservations-title">
@@ -123,9 +124,10 @@
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script defer src="assets/js/config.js?v=2"></script>
-<script defer src="assets/js/trip-itinerary.js?v=1"></script>
+<script defer src="assets/js/trip-itinerary.js?v=2"></script>
 <script defer src="assets/js/trip-reservations.js?v=2"></script>
-<script defer src="assets/js/toronto.js?v=3"></script>
+<script defer src="assets/js/canada-trip.js?v=1"></script>
+<script defer src="assets/js/toronto.js?v=4"></script>
 <script defer src="assets/js/settings-model.js?v=10"></script>
 <script defer src="assets/js/shared-settings.js?v=7"></script>
 <script defer src="assets/js/navigation.js?v=25"></script>

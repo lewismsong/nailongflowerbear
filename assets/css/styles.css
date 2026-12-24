@@ -237,8 +237,8 @@ h2.feed-title.cal-title { margin: 0; }
 }
 @keyframes popIn { from { transform: scale(0.94); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes loadingNumber { 0%, 100% { opacity: .38; transform: translateY(0); } 50% { opacity: .9; transform: translateY(-2px); } }
-.shanghai-countdown-link { display: block; text-decoration: none; font-variant-numeric: tabular-nums; }
-.shanghai-countdown-link small { display: block; margin-top: 5px; font-weight: 400; color: var(--muted); }
+.trip-countdown-link { display: block; text-decoration: none; font-variant-numeric: tabular-nums; }
+.trip-countdown-link small { display: block; margin-top: 5px; font-weight: 400; color: var(--muted); }
 
 .settings-link { display: grid; place-items: center; width: 40px; height: 40px; align-self: flex-start; margin-top: -7px; margin-right: -7px; border-radius: 50%; color: var(--muted); }
 .settings-link:hover { background: var(--card); color: var(--text); }

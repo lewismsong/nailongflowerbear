@@ -77,8 +77,7 @@ function initializeTripItinerary(reference, days, showError, placeholder = "idea
     toggleLabel.textContent = expanded ? "collapse" : "show itinerary";
   });
 
-  const fragment = document.createDocumentFragment();
-  days.forEach(({ key, label = "" }, index) => {
+  function createDay({ key, label = "" }, index) {
     const item = document.createElement("li");
     item.className = "day-card";
     item.dataset.key = key;
@@ -102,8 +101,9 @@ function initializeTripItinerary(reference, days, showError, placeholder = "idea
     notes.setAttribute("aria-label", "plans for " + (label || "day " + (index + 1)));
     notes.setAttribute("spellcheck", "true");
     item.append(head, notes);
-    fragment.append(item);
     initializeTripTextField(notes, reference.child(key), showError, { trimEnd: true });
-  });
-  list.replaceChildren(fragment);
+    return item;
+  }
+  list.replaceChildren(...days.map(createDay));
+  return day => list.append(createDay(day, list.children.length));
 }

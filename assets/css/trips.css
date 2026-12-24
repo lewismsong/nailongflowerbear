@@ -74,3 +74,12 @@
   .trip-card { transition: none; }
   .trip-card:hover { transform: none; }
 }
+
+.toronto-page #add-day { margin-top: 16px; }
+.toronto-page .days[hidden] + #add-day { display: none; }
+:root[data-season="winter"] .toronto-page .france-header {
+  background: linear-gradient(120deg, var(--glass), var(--card));
+  border-color: var(--frost);
+  box-shadow: 0 12px 42px var(--ice-shadow);
+}
+:root[data-season="winter"] .toronto-page .france-header::before { background: rgba(var(--lewis-rgb), .16); }

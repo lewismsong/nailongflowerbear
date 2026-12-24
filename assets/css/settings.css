@@ -70,5 +70,5 @@ dialog::backdrop { background: rgba(74,53,36,.18); }
 .season-options input:checked + span::after { content: " ✓"; }
 .season-options input:focus-visible + span { outline: 2px solid var(--yellow-deep); outline-offset: 3px; }
 .season-options img, .winter-preview { display: block; width: 100%; height: clamp(66px, 18vw, 98px); object-fit: cover; border-radius: 10px; margin-bottom: 7px; }
-.winter-preview { background: url("../images/winter-icicles.svg") center top / auto 43px repeat-x, linear-gradient(150deg,#eafcff,#a9d9ff 62%,#dcdfff); }
+.winter-preview { background: url("../images/winter-icicles.svg") center top / auto 43px repeat-x, url("../images/winter-snowflakes.svg") center / 180px auto, linear-gradient(150deg,#eafcff,#a9d9ff 62%,#dcdfff); }
 .season-section .settings-intro { margin-top: 8px; }

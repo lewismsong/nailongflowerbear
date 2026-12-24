@@ -85,7 +85,8 @@
 }
 :root[data-season="winter"] body {
   padding-top: calc(var(--fringe) * .46 + env(safe-area-inset-top, 0px));
-  background: var(--winter-sky) fixed;
+  background: url("../images/winter-snowflakes.svg") center top / min(100vw, 420px) auto repeat,
+    var(--winter-sky) fixed;
 }
 :root[data-season="winter"] body::before {
   content: "";

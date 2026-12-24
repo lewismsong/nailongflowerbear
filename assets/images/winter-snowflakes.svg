@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="420" height="460" viewBox="0 0 420 460">
+  <defs>
+    <path id="branch" d="M0 0V-15 M-4-12L0-8 4-12 M-3-6L0-3 3-6"/>
+    <g id="flake" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+      <use xlink:href="#branch"/>
+      <use xlink:href="#branch" transform="rotate(60)"/>
+      <use xlink:href="#branch" transform="rotate(120)"/>
+      <use xlink:href="#branch" transform="rotate(180)"/>
+      <use xlink:href="#branch" transform="rotate(240)"/>
+      <use xlink:href="#branch" transform="rotate(300)"/>
+    </g>
+  </defs>
+  <g stroke="#629ed2" opacity=".26">
+    <use xlink:href="#flake" transform="translate(16 115) rotate(-12) scale(.83)"/>
+    <use xlink:href="#flake" transform="translate(176 48) rotate(16) scale(.62)"/>
+    <use xlink:href="#flake" transform="translate(316 162) rotate(8)"/>
+    <use xlink:href="#flake" transform="translate(138 265) rotate(-20) scale(.74)"/>
+    <use xlink:href="#flake" transform="translate(401 321) rotate(17) scale(.92)"/>
+    <use xlink:href="#flake" transform="translate(222 412) rotate(-5) scale(.86)"/>
+  </g>
+  <g stroke="#d7f4ff" opacity=".19">
+    <use xlink:href="#flake" transform="translate(357 44) rotate(-8) scale(.75)"/>
+    <use xlink:href="#flake" transform="translate(199 185) rotate(25) scale(.8)"/>
+    <use xlink:href="#flake" transform="translate(282 308) rotate(-18) scale(.67)"/>
+    <use xlink:href="#flake" transform="translate(62 375) rotate(7)"/>
+  </g>
+  <g fill="#99c7e9" opacity=".29">
+    <circle cx="87" cy="62" r="2"/><circle cx="263" cy="107" r="1.5"/>
+    <circle cx="389" cy="203" r="2"/><circle cx="64" cy="221" r="1.6"/>
+    <circle cx="212" cy="304" r="2"/><circle cx="24" cy="302" r="1.4"/>
+    <circle cx="136" cy="405" r="1.7"/><circle cx="354" cy="411" r="1.5"/>
+  </g>
+</svg>

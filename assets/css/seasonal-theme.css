@@ -85,8 +85,7 @@
 }
 :root[data-season="winter"] body {
   padding-top: calc(var(--fringe) * .46 + env(safe-area-inset-top, 0px));
-  background: url("../images/winter-snowflakes.svg") center top / min(100vw, 420px) auto repeat,
-    var(--winter-sky) fixed;
+  background: var(--winter-sky) fixed;
 }
 :root[data-season="winter"] body::before {
   content: "";
@@ -126,8 +125,8 @@
 :root[data-season="winter"] .toy-slot.selected { border-color: var(--blue-deep); }
 :root[data-season="winter"] .settings-footer { max-width: calc(100vw - 40px); background: var(--surface-warm); padding: 9px; border-radius: 18px; box-shadow: 0 4px 18px var(--ice-shadow); }
 :root[data-season="winter"] { scroll-padding-top: calc(var(--fringe) + env(safe-area-inset-top, 0px)); }
+.pixel-house[data-house="igloo"] { width: clamp(112px, 32vw, 160px); aspect-ratio: 10 / 7; }
 @media (max-width: 600px) {
   :root[data-season="winter"] body { background-attachment: scroll; }
   :root[data-season="winter"] .cols { margin-top: -12px; }
-  :root[data-season="winter"] .pixel-house[data-house="ice-palace"] { width: clamp(92px, 28vw, 120px); aspect-ratio: 268 / 320; }
 }

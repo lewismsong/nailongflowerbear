@@ -145,3 +145,14 @@ test('switching back restores winter customizations and leaves christmas intact'
   assert.equal(restored.winter.house, 'cat-house');
   assert.deepEqual(restored.christmas, model.DEFAULTS);
 });
+
+test('winter and saved palace selections use the igloo without changing other houses', () => {
+  assert.equal(model.presets(null).winter.house, 'igloo');
+  const saved = { house: 'christmas-tree', winter: { house: 'ice-palace' } };
+  const themes = model.presets(saved);
+  assert.equal(themes.winter.house, 'igloo');
+  assert.equal(themes.christmas.house, 'christmas-tree');
+  assert.equal(model.normalize({ house: 'ice-palace' }).house, 'igloo');
+  assert.equal(model.presets({ winter: { house: 'temple' } }).winter.house, 'temple');
+  assert.deepEqual(model.presetChanges(themes, model.presets(saved)), {});
+});

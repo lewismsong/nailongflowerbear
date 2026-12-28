@@ -2,9 +2,9 @@
   "use strict";
 
   const DEFAULTS = { colors: { khali: "#CF6265", lewis: "#63977B", base: "#719783" }, house: "christmas-tree" };
-  const WINTER = { colors: { khali: "#A69CEB", lewis: "#61BCE9", base: "#89C8FF" }, house: "ice-palace" };
+  const WINTER = { colors: { khali: "#A69CEB", lewis: "#61BCE9", base: "#89C8FF" }, house: "igloo" };
   const HOUSES = {
-    "ice-palace": { label: "ice palace", image: "assets/images/optimized/ice-palace.webp" },
+    igloo: { label: "igloo", image: "assets/images/optimized/igloo.webp" },
     "christmas-tree": { label: "christmas tree", image: "assets/images/optimized/christmas-cat-tree.webp" },
     temple: { label: "temple", image: "assets/images/optimized/chinese-temple.webp" },
     "cat-house": { label: "cat house", image: "assets/images/optimized/cat-house.webp" },
@@ -18,10 +18,11 @@
   }
 
   function normalize(value, defaults = DEFAULTS) {
+    const house = value?.house === "ice-palace" ? "igloo" : value?.house;
     return {
       colors: Object.fromEntries(Object.entries(defaults.colors).map(([person, color]) =>
         [person, normalizeHex(value?.colors?.[person]) || color])),
-      house: Object.hasOwn(HOUSES, value?.house) ? value.house : defaults.house,
+      house: Object.hasOwn(HOUSES, house) ? house : defaults.house,
     };
   }
 

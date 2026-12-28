@@ -71,7 +71,7 @@ Confirmed changes update only the edited fields under Realtime Database `/settin
 
 ## Performance and validation
 
-The home screen accepts ordinary sends after history loads. It includes past dated corrections through December 28, 2026 when calculating completed totals and calendar results. The France preference only affects the trophy.
+The home screen accepts ordinary sends after history loads. It includes past dated corrections through December 28, 2026 when calculating completed totals and calendar results. All completed days count toward the trophy, including the France trip.
 
 Miss history uses Firebase child events and incremental counters. Regular additions and forward timestamp corrections do not scan the history; deleting or moving a latest event backwards can require a scan. Calendar rendering reads daily counters rather than recalculating every event. Initial child events share a queued render, and date/time formatters are reused.
 

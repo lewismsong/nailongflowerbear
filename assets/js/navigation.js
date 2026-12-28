@@ -70,10 +70,8 @@ class BearTabNavigation extends HTMLElement {
 
     for (const tab of bearTabs) navigation.appendChild(createBearTab(tab, currentTab));
 
-    const brand = document.createElement("button");
-    brand.type = "button";
-    brand.className = "trademark bear-tab-brand";
-    brand.setAttribute("aria-label", "adjust all-time misses");
+    const brand = document.createElement("span");
+    brand.className = "bear-tab-brand";
     brand.textContent = "lewiskhalico™";
     const floor = document.createElement("div");
     floor.className = "carousel-floor";

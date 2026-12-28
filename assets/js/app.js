@@ -20,7 +20,7 @@ let db = null;
 let eventsRef = null;
 let historyReady = false;
 let historyRenderTimer = null;
-let adjust = {};
+let corrections = {};
 let call = null;
 let missSending = false;
 let resolveServerClock;
@@ -50,39 +50,9 @@ function loadMissHistory(snapshot) {
 
 const normalizeName = (value) => (value || "").trim().toLowerCase();
 
-function adjustTotal(person) {
-  let sum = 0;
-  for (const key in adjust) {
-    const value = adjust[key];
-    if (typeof value === "number") {
-      if (key === person) sum += value; // legacy flat shape
-    } else if (value && typeof value === "object") {
-      sum += Number(value[person]) || 0;
-    }
-  }
-  return sum;
-}
-
-function personPoints(person) {
-  return missHistory.count(person);
-}
-
-function totalFor(person) {
-  return personPoints(person) + adjustTotal(person);
-}
-
-function allTimeAdjustment() {
-  return Number(adjust.allTime) || 0;
-}
-
-// misses for one toronto day, including that day's adjustments
+// keep past daily corrections in the calendar and completed total.
 function dayPoints(person, key) {
-  let total = missHistory.countOnDay(person, key);
-  const dayAdjustments = adjust[key];
-  if (dayAdjustments && typeof dayAdjustments === "object") {
-    total += Number(dayAdjustments[person]) || 0;
-  }
-  return total;
+  return missHistory.countOnDay(person, key) + (corrections[key]?.[person] || 0);
 }
 
 // server-synced clock is immune to device clock changes
@@ -146,7 +116,7 @@ function renderBeacon(now) {
   const someoneSleeping = onCall && !!call.sleeping;
   const missesPaused = onCall && !someoneSleeping;
 
-  beacon.disabled = cooling || missesPaused || missSending;
+  beacon.disabled = !historyReady || cooling || missesPaused || missSending;
   beacon.classList.toggle("cooling", cooling && !missesPaused);
   beacon.classList.toggle("on-call", missesPaused);
   beaconEmoji.textContent = missesPaused ? "📞" : cooling ? "⏳" : "🤍";
@@ -176,15 +146,17 @@ let statsCache = null;
 function renderStats() {
   if (!historyReady) return;
   const todayKey = torontoDayKey(serverNow());
-  if (statsCache?.version === missHistory.version && statsCache.adjust === adjust && statsCache.day === todayKey) return;
+  if (statsCache?.version === missHistory.version && statsCache.day === todayKey) return;
   const yesterdayKey = previousTorontoDayKey(serverNow());
   $("yesterday-khali-count").textContent = Math.max(0, dayPoints("khali", yesterdayKey));
   $("yesterday-lewis-count").textContent = Math.max(0, dayPoints("lewis", yesterdayKey));
-  const completedMisses = totalFor("khali") + totalFor("lewis")
-    - dayPoints("khali", todayKey) - dayPoints("lewis", todayKey)
-    + allTimeAdjustment();
+  let completedMisses = missHistory.count("khali") + missHistory.count("lewis")
+    - missHistory.countOnDay("khali", todayKey) - missHistory.countOnDay("lewis", todayKey);
+  for (const [key, values] of Object.entries(corrections)) {
+    if (key < todayKey) completedMisses += values.khali + values.lewis;
+  }
   $("total-count").textContent = Math.max(0, completedMisses);
-  statsCache = { version: missHistory.version, adjust, day: todayKey };
+  statsCache = { version: missHistory.version, day: todayKey };
 }
 
 function render() {
@@ -303,14 +275,10 @@ function dayScores() {
   for (const [key, counts] of missHistory.days) {
     days[key] = { k: counts.get("khali") || 0, l: counts.get("lewis") || 0 };
   }
-  // preserve existing dated adjustments in their original day
-  for (const key in adjust) {
-    const dayAdjustments = adjust[key];
-    if (dayAdjustments && typeof dayAdjustments === "object") {
-      const record = days[key] || (days[key] = { k: 0, l: 0 });
-      record.k += Number(dayAdjustments.khali) || 0;
-      record.l += Number(dayAdjustments.lewis) || 0;
-    }
+  for (const [key, values] of Object.entries(corrections)) {
+    const record = days[key] || (days[key] = { k: 0, l: 0 });
+    record.k += values.khali;
+    record.l += values.lewis;
   }
   return days;
 }
@@ -450,38 +418,17 @@ $("reset-btn").addEventListener("click", () => {
   window.location.reload();
 });
 
-$("refresh-btn").addEventListener("click", async () => {
-  const sure = confirm("⚠️ warning: this erases TODAY's misses for both of you and resets today's counters to zero. past days and the total stay. continue?");
-  if (!sure) return;
-  const pw = prompt("enter the password to refresh the misses:");
-  if (pw === null) return;
-  if (pw !== "lewiswins") {
-    alert("wrong password — the misses are safe 🐻");
-    return;
-  }
-  try {
-    if (!eventsRef) throw new Error("not connected");
-    const todayKey = torontoDayKey(serverNow());
-    const reset = { ["adjust/" + todayKey]: null };
-    for (const event of missHistory.records.values()) {
-      if (torontoDayKey(event.at) === todayKey) reset["misses/" + event.id] = null;
-    }
-    await db.ref().update(reset);
-    alert("today's misses cleared — fresh day 🧹");
-  } catch (error) {
-    console.error("miss reset failed:", error);
-    $("err").textContent = "couldn't clear — check your connection and try again";
-  }
-});
-
 beacon.addEventListener("click", async () => {
-  if (beacon.disabled || !name || missSending) return;
+  if (!name || !historyReady || missSending) return;
+  renderBeacon(serverNow());
+  if (beacon.disabled) return;
   missSending = true;
   render();
   $("err").textContent = "";
   try {
     if (!eventsRef) throw new Error("not connected");
     await serverClockReady;
+    if (serverNow() - myLastAt() < COOLDOWN_MS || (call?.on && !call.sleeping)) return;
     const ev = { from: name, at: firebase.database.ServerValue.TIMESTAMP };
     await eventsRef.push(ev);
     appStorage.set("ily:lastSent", serverNow());
@@ -511,7 +458,6 @@ function connectFirebase() {
       serverOffset = s.val() || 0;
       resolveServerClock();
     }, showSubscriptionError);
-    db.ref("adjust").on("value", (s) => { adjust = s.val() || {}; if (name) { render(); renderCal(); } }, showSubscriptionError);
     db.ref("call").on("value", (s) => { call = s.val();  if (name) render(); }, showSubscriptionError);
     const updateMiss = (snapshot, removed = false) => {
       const previous = missHistory.records.get(snapshot.key);
@@ -541,8 +487,18 @@ function connectFirebase() {
     eventsRef.on("child_added", (snapshot) => updateMiss(snapshot), showSubscriptionError);
     eventsRef.on("child_changed", (snapshot) => updateMiss(snapshot), showSubscriptionError);
     eventsRef.on("child_removed", (snapshot) => updateMiss(snapshot, true), showSubscriptionError);
-    eventsRef.once("value").then((snapshot) => {
-      loadMissHistory(snapshot);
+    const loaded = eventsRef.once("value").then(loadMissHistory);
+    Promise.all([loaded, db.ref("adjust").once("value")]).then(([, ledger]) => {
+      // only dated historical entries count. ignore global and per-profile overrides.
+      corrections = {};
+      ledger.forEach(entry => {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.key) || entry.key > "2026-12-28") return;
+        const value = entry.val();
+        corrections[entry.key] = {
+          khali: Number.isSafeInteger(value?.khali) ? value.khali : 0,
+          lewis: Number.isSafeInteger(value?.lewis) ? value.lewis : 0,
+        };
+      });
       historyReady = true;
       setHistoryLoading(false);
       if (name) {

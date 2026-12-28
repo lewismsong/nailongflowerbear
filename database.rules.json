@@ -1,7 +1,16 @@
 {
   "rules": {
-    "misses": { ".read": true, ".write": true },
-    "adjust": { ".read": true, ".write": true },
+    "misses": {
+      ".read": true,
+      "$id": {
+        ".write": "!data.exists() && newData.exists()",
+        ".validate": "newData.hasChildren(['from', 'at'])",
+        "from": { ".validate": "newData.val() === 'khali' || newData.val() === 'lewis'" },
+        "at": { ".validate": "newData.isNumber() && newData.val() === now" },
+        "$other": { ".validate": false }
+      }
+    },
+    "adjust": { ".read": true, ".write": false },
     "call": { ".read": true, ".write": true },
     "todos": { ".read": true, ".write": true },
     "france": { ".read": true, ".write": true },

@@ -135,15 +135,6 @@ h2.feed-title { font-size: 13px; letter-spacing: 1.5px; color: var(--muted); mar
 #feed li.lewis { background: rgba(var(--lewis-rgb),0.22); border-color: rgba(var(--lewis-deep-rgb),0.4); }
 #feed li .what { font-size: 14px; }
 #feed li .when { font-size: 12px; color: var(--muted); white-space: nowrap; margin-left: 10px; }
-#refresh-btn {
-  display: block; margin: 26px auto 0; background: none;
-  border: 1px solid var(--card-edge); color: var(--muted);
-  border-radius: 12px; padding: 10px 18px; font-size: 13px; cursor: pointer;
-  font-family: 'Nunito Sans', system-ui, sans-serif;
-}
-#refresh-btn { min-height: 38px; transition: background 150ms ease, color 150ms ease, transform 150ms ease; }
-#refresh-btn:hover:not(:disabled) { background: var(--card); color: var(--text); }
-#refresh-btn:active:not(:disabled) { transform: scale(.97); }
 
 /* desktop notes shortcut */
 .quick-notes {

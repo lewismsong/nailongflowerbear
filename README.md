@@ -30,7 +30,6 @@ See the [Firebase CLI documentation](https://firebase.google.com/docs/cli) for a
 ├── todo.html               # shared Firebase-backed editable scratchpad
 └── assets
     ├── css
-    │   ├── all-time-adjustments.css # home-page all-time miss controls
     │   ├── base.css        # shared theme, reset, and bottom navigation
     │   ├── cities.css      # responsive scratch-map layout
     │   ├── coinflip.css    # coin flip layout and animation
@@ -48,7 +47,6 @@ See the [Firebase CLI documentation](https://firebase.google.com/docs/cli) for a
     ├── data
     │   └── world.svg       # country paths for the visited map
     └── js
-        ├── all-time-adjustments.js # shared all-time miss adjustment behavior
         ├── app.js          # main application state and interactions
         ├── auth-guard.js   # blocks protected pages while logged out
         ├── cities.js       # city search, map state, and Firebase visits
@@ -73,9 +71,11 @@ Confirmed changes update only the edited fields under Realtime Database `/settin
 
 ## Performance and validation
 
+The home screen accepts ordinary sends after history loads. It includes past dated corrections through December 28, 2026 when calculating completed totals and calendar results. The France preference only affects the trophy.
+
 Miss history uses Firebase child events and incremental counters. Regular additions and forward timestamp corrections do not scan the history; deleting or moving a latest event backwards can require a scan. Calendar rendering reads daily counters rather than recalculating every event. Initial child events share a queued render, and date/time formatters are reused.
 
-Trip pages share one itinerary editor and subscribe to individual day notes rather than the trip root. Text saves are debounced, unchanged blur events do not write, and subscription/write failures appear in the page. One-time setup checks its marker before starting a transaction, while retaining the transaction's marker check for concurrent first visits. Today's miss reset removes events and adjustments in one atomic database update.
+Trip pages share one itinerary editor and subscribe to individual day notes rather than the trip root. Text saves are debounced, unchanged blur events do not write, and subscription/write failures appear in the page. One-time setup checks its marker before starting a transaction, while retaining the transaction's marker check for concurrent first visits.
 
 Page scripts use `defer` in dependency order. Fonts load directly from HTML with connection hints, and navigation images use lazy loading and asynchronous decoding. Navigation icons, favicons, house previews, toys, and the animated sprite sheet load display-sized WebP files from `assets/images/optimized/`. Existing full-size artwork remains available as source assets. Sprite frames are resized separately to keep their animation grid intact.
 
@@ -97,6 +97,6 @@ Browser validation of all nine main pages used a local HTTP server and mocked Fi
 
 ## Limits before larger-scale use
 
-- The stored name and JavaScript passwords are UI gates, not server authentication. No Firebase Authentication integration or deployed database rules are included in this repo. Configure authenticated, authorized access and validate writes in Firebase before exposing private data to more users. See [Firebase's access guidance](https://firebase.google.com/docs/database/web/lists-of-data).
+- Profiles use locally stored names. Firebase Authentication is not configured. The database rules in this repo require a separate Firebase deployment. Configure authenticated, authorized access and validate writes in Firebase before exposing private data to more users. See [Firebase's access guidance](https://firebase.google.com/docs/database/web/lists-of-data).
 - Startup still downloads the full miss history to preserve lifetime totals and historical calendars without a database migration. Bounded reads require trusted daily/lifetime aggregates plus paginated history; limiting the existing query alone would make totals incorrect. Todo and city pages also subscribe to whole collections and rebuild their lists, so large collections need pagination and narrower subscriptions.
 - The world-map SVG is still about 1.2 MB. Fonts and the Firebase compat SDK still load from external Google endpoints, so their availability and network latency can affect mobile startup. Firebase SDK upgrades and a move from compat scripts to a modular build should be verified against the real backend before deployment.

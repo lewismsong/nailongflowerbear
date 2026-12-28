@@ -68,7 +68,6 @@ body {
 
 .display { font-family: 'Fraunces', Georgia, serif; }
 .hidden { display: none !important; }
-.trademark { margin: 0 0 4px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; font: inherit; font-size: 11px; letter-spacing: 1px; text-align: center; user-select: none; }
 button, input, a { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--yellow-deep); outline-offset: 3px; }
 button:disabled { cursor: default; }
@@ -83,7 +82,7 @@ bear-tab-nav { display: flex; flex-direction: column; align-items: center; gap: 
 .bear-tab:hover .bear-tab-icon, .bear-tab:hover .bear-tab-image { transform: translateY(-2px); }
 .bear-tab-label { font-size: 10px; font-weight: 600; line-height: 1; }
 .bear-tab:focus-visible { outline: 2px solid var(--yellow-deep); outline-offset: 2px; }
-.bear-tab-brand { margin: 0 auto 4px; }
+.bear-tab-brand { margin: 0 auto 4px; color: var(--muted); font-size: 11px; letter-spacing: 1px; text-align: center; }
 
 /* Keep all picture links reachable on narrow screens. */
 .bear-tab-bar { width: min(100%, 620px); padding-inline: 8px; }

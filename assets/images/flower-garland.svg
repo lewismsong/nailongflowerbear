@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 62" width="400" height="62">
+  <defs>
+    <g id="leaf">
+      <path d="M0 0Q4-12 23-8Q17 6 0 0" fill="currentColor"/>
+      <path d="M1 0Q9-4 16-5" fill="none" stroke="#ebf594" stroke-width="1.4" opacity=".58"/>
+    </g>
+    <g id="sprig">
+      <use xlink:href="#leaf" color="#428343" transform="rotate(58)"/>
+      <use xlink:href="#leaf" color="#85bd43" transform="rotate(-6) scale(.86)"/>
+      <use xlink:href="#leaf" color="#649f34" transform="rotate(102) scale(.68)"/>
+    </g>
+    <g id="petals" fill="currentColor">
+      <ellipse cy="-7" rx="4.6" ry="7"/>
+      <ellipse cy="7" rx="4.6" ry="7"/>
+    </g>
+    <g id="bloom">
+      <use xlink:href="#petals"/>
+      <use xlink:href="#petals" transform="rotate(60)"/>
+      <use xlink:href="#petals" transform="rotate(120)"/>
+      <circle r="5.7" fill="#e27336"/>
+      <circle cy="-1" r="5" fill="#ffc339"/>
+      <circle cx="-1.6" cy="-2.4" r="1.7" fill="#fff4ac"/>
+    </g>
+    <g id="buds">
+      <path d="M0 0Q-1 12 5 22M1 11L-7 17" fill="none" stroke="#69943b" stroke-width="2"/>
+      <circle cx="-7" cy="17" r="3.5" fill="#ffb340"/>
+      <circle cx="5" cy="22" r="4.5" fill="#ff8978"/>
+    </g>
+  </defs>
+  <path d="M0 6C50 6 57 33 105 33S156 6 200 6S247 32 300 32S350 6 400 6" fill="none" stroke="#507d34" stroke-width="3.4"/>
+  <use xlink:href="#sprig" transform="translate(5 6) rotate(13)"/>
+  <use xlink:href="#leaf" color="#77b143" transform="translate(39 15) rotate(136) scale(.75)"/>
+  <use xlink:href="#buds" transform="translate(55 22) rotate(22) scale(.87)"/>
+  <use xlink:href="#sprig" transform="translate(90 32) scale(-1 1) rotate(18)"/>
+  <use xlink:href="#leaf" color="#98c947" transform="translate(92 32) rotate(222)"/>
+  <use xlink:href="#sprig" transform="translate(113 32)"/>
+  <use xlink:href="#leaf" color="#619e3d" transform="translate(136 27) rotate(-32) scale(.8)"/>
+  <use xlink:href="#sprig" transform="translate(193 6) scale(-1 1) rotate(14)"/>
+  <use xlink:href="#sprig" transform="translate(210 8) rotate(17)"/>
+  <use xlink:href="#leaf" color="#81b840" transform="translate(243 21) rotate(135)"/>
+  <use xlink:href="#sprig" transform="translate(284 31) scale(-1 1) rotate(14)"/>
+  <use xlink:href="#leaf" color="#549244" transform="translate(290 32) rotate(230)"/>
+  <use xlink:href="#buds" transform="translate(309 31) rotate(-14)"/>
+  <use xlink:href="#sprig" transform="translate(329 27) rotate(-8)"/>
+  <use xlink:href="#sprig" transform="translate(397 6) scale(-1 1) rotate(12)"/>
+  <use xlink:href="#bloom" color="#ffab88" transform="translate(39 15) rotate(18) scale(.72)"/>
+  <use xlink:href="#bloom" color="#fffef0" transform="translate(104 33) rotate(-12) scale(1.14)"/>
+  <use xlink:href="#bloom" color="#ff8691" transform="translate(149 20) rotate(12) scale(.72)"/>
+  <use xlink:href="#bloom" color="#ffcf50" transform="translate(200 10) rotate(24) scale(.9)"/>
+  <use xlink:href="#bloom" color="#fffef0" transform="translate(249 22) rotate(5) scale(.74)"/>
+  <use xlink:href="#bloom" color="#ff9785" transform="translate(294 32) rotate(18) scale(1.07)"/>
+  <use xlink:href="#bloom" color="#ffda53" transform="translate(335 24) scale(.6)"/>
+  <use xlink:href="#bloom" color="#fffef0" transform="translate(367 13) rotate(-12) scale(.77)"/>
+</svg>

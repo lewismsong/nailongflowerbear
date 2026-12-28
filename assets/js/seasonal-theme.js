@@ -1,12 +1,13 @@
 (() => {
   "use strict";
-  let season = "winter";
+  let season = "meadow";
   try {
-    if (localStorage.getItem("ily:season") === "christmas") season = "christmas";
+    const saved = localStorage.getItem("ily:activeTheme");
+    if (saved === "christmas" || saved === "winter") season = saved;
   } catch {}
   window.setSiteSeason = next => {
     season = next;
-    try { localStorage.setItem("ily:season", season); } catch {}
+    try { localStorage.setItem("ily:activeTheme", season); } catch {}
     updateSeasonalTheme();
   };
   const dateFormat = new Intl.DateTimeFormat("en-CA", {

@@ -5,7 +5,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>settings 🤍</title>
-<meta name="theme-color" content="#DDF3FF" />
+<meta name="theme-color" content="#E0EDB1" />
 <script src="assets/js/session-appearance.js?v=3"></script>
 <script defer src="assets/js/settings-appearance.js?v=2"></script>
 <link rel="icon" href="assets/images/optimized/pakku.webp" />
@@ -15,9 +15,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&amp;family=Nunito+Sans:wght@400;600;700&amp;family=IBM+Plex+Mono:wght@500;600&amp;display=swap" />
 <link rel="stylesheet" href="assets/css/base.css?v=19" />
-<link rel="stylesheet" href="assets/css/seasonal-theme.css?v=8" />
-<link rel="stylesheet" href="assets/css/settings.css?v=6" />
-<script src="assets/js/seasonal-theme.js?v=4"></script>
+<link rel="stylesheet" href="assets/css/seasonal-theme.css?v=9" />
+<link rel="stylesheet" href="assets/css/settings.css?v=7" />
+<script src="assets/js/seasonal-theme.js?v=5"></script>
 </head>
 <body>
 <main class="settings-page">
@@ -44,6 +44,7 @@
       <section class="season-section" aria-labelledby="season-title">
         <h2 id="season-title">seasonal background</h2>
         <div class="season-options">
+          <label><input type="radio" name="season" value="meadow" /><span><i class="meadow-preview" aria-hidden="true"></i>meadow</span></label>
           <label><input type="radio" name="season" value="winter" /><span><i class="winter-preview" aria-hidden="true"></i>winter</span></label>
           <label><input type="radio" name="season" value="christmas" /><span><img src="assets/images/capybara-christmas-pattern.jpg" alt="" />christmas</span></label>
         </div>
@@ -70,6 +71,7 @@
       <section class="house-section" aria-labelledby="house-title">
         <h2 id="house-title">pakku’s house</h2>
         <div class="house-options">
+          <label class="house-option"><input type="radio" name="house" value="bonfire" /><span class="house-preview"><img src="assets/images/bonfire.svg" alt="a little bonfire with a heart in the flames" /></span><span class="house-caption">bonfire</span></label>
           <label class="house-option"><input type="radio" name="house" value="igloo" /><span class="house-preview"><img src="assets/images/optimized/igloo.webp" alt="an igloo with a pink heart above the doorway" /></span><span class="house-caption">igloo</span></label>
           <label class="house-option"><input type="radio" name="house" value="christmas-tree" /><span class="house-preview"><img src="assets/images/optimized/christmas-cat-tree.webp" alt="a snowy christmas tree with red ornaments and a golden cat" /></span><span class="house-caption">christmas tree</span></label>
           <label class="house-option"><input type="radio" name="house" value="temple" /><span class="house-preview"><img src="assets/images/optimized/chinese-temple.webp" alt="A Chinese temple" /></span><span class="house-caption">temple</span></label>
@@ -91,8 +93,8 @@
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script defer src="assets/js/config.js?v=2"></script>
-<script defer src="assets/js/settings-model.js?v=11"></script>
-<script defer src="assets/js/shared-settings.js?v=7"></script>
+<script defer src="assets/js/settings-model.js?v=12"></script>
+<script defer src="assets/js/shared-settings.js?v=8"></script>
 <script defer src="assets/js/settings.js?v=5"></script>
 </body>
 </html>

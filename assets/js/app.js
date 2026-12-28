@@ -83,14 +83,15 @@ function ago(timestamp, now) {
   return new Date(timestamp).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-function spawnSnow(count) {
+function spawnParticles(count) {
   const sky = $("sky");
   if (!sky || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   sky.replaceChildren();
-  const colors = ["#FFFFFF", "#F8FCFF", "#E8F0EC"];
+  const meadow = document.documentElement.dataset.season === "meadow";
+  const colors = meadow ? ["#FF9785", "#FFC14D", "#F88F9A", "#98C95C", "#FFE599"] : ["#FFFFFF", "#F8FCFF", "#E8F0EC"];
   for (let index = 0; index < count; index++) {
     const leaf = document.createElement("div");
-    leaf.className = "miss-snow";
+    leaf.className = meadow ? "miss-snow miss-petal" : "miss-snow";
     leaf.style.left = (3 + Math.random() * 94) + "%";
     leaf.style.setProperty("--leaf-size", (4 + Math.random() * 7) + "px");
     leaf.style.setProperty("--leaf-color", colors[index % colors.length]);
@@ -417,7 +418,7 @@ beacon.addEventListener("click", async () => {
     const ev = { from: name, at: firebase.database.ServerValue.TIMESTAMP };
     await eventsRef.push(ev);
     appStorage.set("ily:lastSent", serverNow());
-    spawnSnow(36);
+    spawnParticles(36);
     render();
     renderFeed();
   } catch (error) {
@@ -450,7 +451,7 @@ function connectFirebase() {
       else missHistory.update(snapshot.key, snapshot.val());
       const event = missHistory.records.get(snapshot.key);
       if (historyReady && !previous && event && event.from !== normalizeName(name)) {
-        spawnSnow(44);
+        spawnParticles(44);
         try {
           navigator.vibrate?.([90, 50, 90]);
         } catch (error) {

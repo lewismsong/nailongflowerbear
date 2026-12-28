@@ -130,3 +130,118 @@
   :root[data-season="winter"] body { background-attachment: scroll; }
   :root[data-season="winter"] .cols { margin-top: -12px; }
 }
+
+/* meadow */
+:root[data-season="meadow"] {
+  --meadow-tint: 167, 217, 102;
+  --bg-top: #fff3cb;
+  --bg-bottom: var(--meadow-bottom, #d0e99a);
+  --deep: #3a371f;
+  --text: #403824;
+  --muted: #625b42;
+  --surface-warm: #fffbeb;
+  --card: #fffcf080;
+  --card-edge: #775c2d30;
+  --yellow: #ef948f;
+  --yellow-deep: #943f39;
+  --blue: #78b86a;
+  --blue-deep: #2c612e;
+  --accent-rgb: 239,148,143;
+  --accent-deep-rgb: 148,63,57;
+  --lewis-rgb: 120,184,106;
+  --lewis-deep-rgb: 44,97,46;
+  --paper: #fffbeded;
+  --shade: #74421c1c;
+  --sunlight: #ffcf87a8;
+  --garland: clamp(48px, 5vw, 66px);
+}
+:root[data-season="meadow"][data-appearance="dark"] {
+  --bg-top: #423223;
+  --bg-bottom: #152b20;
+  --surface-warm: #343628;
+  --deep: #fff3cf;
+  --text: #fff4d9;
+  --muted: #d7cfb4;
+  --yellow-deep: #ffc7c4;
+  --blue-deep: #bcddb5;
+  --card: #fff8da0e;
+  --card-edge: #fff0b636;
+  --dark-panel: #303226;
+  --dark-panel-raised: #414230;
+  --dark-panel-text: var(--text);
+  --dark-panel-muted: var(--muted);
+  --paper: #292c21ed;
+  --shade: #100f0963;
+  --sunlight: #ef852834;
+}
+:root[data-season="meadow"] body {
+  padding-top: calc(var(--garland) * .78 + env(safe-area-inset-top, 0px));
+  background:
+    radial-gradient(ellipse at 0 10%, var(--sunlight), transparent 52%),
+    radial-gradient(ellipse at 100% 5%, rgba(var(--meadow-tint), .25), transparent 40%),
+    radial-gradient(ellipse at 100% 78%, rgba(var(--meadow-tint), .22), transparent 56%),
+    linear-gradient(155deg, var(--bg-top) 12%, var(--surface-warm) 44%, var(--bg-bottom) 100%);
+  background-attachment: fixed;
+}
+:root[data-season="meadow"] body::before {
+  content: "";
+  position: absolute;
+  inset: env(safe-area-inset-top, 0px) 0 auto;
+  height: var(--garland);
+  background: url("../images/flower-garland.svg") repeat-x center top / auto 100%;
+  filter: drop-shadow(0 2px 1px #61390225);
+  z-index: 20;
+  pointer-events: none;
+}
+:root[data-season="meadow"] :is(.cols, .toronto-page .france-header) {
+  background: var(--paper);
+  border-color: var(--card-edge);
+  box-shadow: 0 12px 40px var(--shade);
+}
+:root[data-season="meadow"] :is(.col-right, .quick-notes, .bear-tab-image) { border-color: var(--card-edge); }
+:root[data-season="meadow"] :is(.bear-tab-image, .total-box) { box-shadow: 0 3px 10px var(--shade); }
+:root[data-season="meadow"] #beacon:not(:disabled):not(.on-call) {
+  color: #502b19;
+  background: linear-gradient(150deg, #ffda87, #ffab70);
+  border: 2px solid #ffe9b6;
+  box-shadow: 0 5px 0 #ce713d, 0 9px 22px #fa872740;
+  animation: none;
+}
+:root[data-season="meadow"] #beacon.on-call { background: rgba(var(--lewis-rgb), .2); }
+:root[data-season="meadow"] .miss-petal { height: calc(var(--leaf-size) * 1.45); border-radius: 85% 10% 80% 20%; }
+:root[data-season="meadow"] #sky { z-index: 25; }
+:root[data-season="meadow"] .floor-leaf {
+  height: 12px;
+  width: 12px;
+  background: currentColor;
+  border-radius: 50%;
+  clip-path: none;
+  box-shadow: 0 -7px currentColor, 7px -1px currentColor, 4px 6px currentColor, -4px 6px currentColor, -7px -1px currentColor;
+  color: #ff967b;
+  transform: translateY(5px) rotate(var(--leaf-turn)) scale(.65);
+}
+:root[data-season="meadow"] .floor-leaf:nth-child(even) { color: #fffef0; }
+:root[data-season="meadow"] .floor-leaf:nth-child(3n) { color: #ffcb57; }
+:root[data-season="meadow"] .floor-leaf::after { inset: 1px; width: auto; height: auto; border-radius: 50%; background: #f7992e; }
+:root[data-season="meadow"] .pakku-house-page { --room-frame: #b1c973; --room-frame-dark: #648043; --room-edge: #94ae67; }
+:root[data-season="meadow"] .daisy-park {
+  background-image: url("../images/optimized/daisy-landscape.webp");
+  border-color: #b1c973;
+  box-shadow: 0 5px 0 #648043, 0 12px 24px var(--shade);
+}
+:root[data-season="meadow"] :is(.toy-slot, .park-toys button, .world-map) { background-color: var(--card); border-color: var(--card-edge); }
+:root[data-season="meadow"] :is(.toy-slot.selected, .park-toys button.selected) { border-color: var(--blue-deep); background-color: rgba(var(--lewis-rgb), .2); }
+:root[data-season="meadow"] .settings-footer { max-width: calc(100vw - 36px); padding: 9px; background: var(--surface-warm); border-radius: 18px; box-shadow: 0 4px 18px var(--shade); }
+.pixel-house[data-house="bonfire"] { width: clamp(102px, 29vw, 142px); aspect-ratio: 8 / 7; }
+.pixel-house[data-house="bonfire"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse, #ffb73985, #ff98322b 48%, transparent 70%);
+  pointer-events: none;
+}
+@media (max-width: 600px) {
+  :root[data-season="meadow"] body { background-attachment: scroll; }
+  :root[data-season="meadow"] .cols { margin-top: -12px; }
+}

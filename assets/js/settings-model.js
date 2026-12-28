@@ -3,7 +3,9 @@
 
   const DEFAULTS = { colors: { khali: "#CF6265", lewis: "#63977B", base: "#719783" }, house: "christmas-tree" };
   const WINTER = { colors: { khali: "#A69CEB", lewis: "#61BCE9", base: "#89C8FF" }, house: "igloo" };
+  const MEADOW = { colors: { khali: "#EF948F", lewis: "#78B86A", base: "#A7D966" }, house: "bonfire" };
   const HOUSES = {
+    bonfire: { label: "bonfire", image: "assets/images/bonfire.svg" },
     igloo: { label: "igloo", image: "assets/images/optimized/igloo.webp" },
     "christmas-tree": { label: "christmas tree", image: "assets/images/optimized/christmas-cat-tree.webp" },
     temple: { label: "temple", image: "assets/images/optimized/chinese-temple.webp" },
@@ -38,7 +40,9 @@
   // the original settings paths retain the existing christmas palette and house.
   function presets(value) {
     return {
-      season: value?.season === "christmas" ? "christmas" : "winter",
+      // start on meadow for existing visitors without overwriting their saved presets.
+      season: ["winter", "christmas"].includes(value?.activeTheme) ? value.activeTheme : "meadow",
+      meadow: normalize(value?.meadow, MEADOW),
       christmas: normalize(value),
       winter: normalize(value?.winter, WINTER),
     };
@@ -46,16 +50,16 @@
 
   function presetChanges(previous, next) {
     const updates = {};
-    if (previous.season !== next.season) updates.season = next.season;
+    if (previous.season !== next.season) updates.activeTheme = next.season;
     const season = next.season;
-    const prefix = season === "winter" ? "winter/" : "";
+    const prefix = season === "christmas" ? "" : season + "/";
     for (const [key, value] of Object.entries(changes(previous[season], next[season]))) {
       updates[prefix + key] = value;
     }
     return updates;
   }
 
-  const model = { DEFAULTS, WINTER, HOUSES, normalizeHex, normalize, changes, presets, presetChanges };
+  const model = { DEFAULTS, WINTER, MEADOW, HOUSES, normalizeHex, normalize, changes, presets, presetChanges };
   globalThis.SettingsModel = model;
   if (typeof module !== "undefined") module.exports = model;
 })();

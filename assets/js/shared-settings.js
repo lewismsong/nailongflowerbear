@@ -36,9 +36,10 @@
     return hex.match(/[\da-f]{2}/gi).map(channel => parseInt(channel, 16)).join(", ");
   }
 
-  function applyColors(value) {
+  function applyColors() {
+    const value = current[current.season];
     const winter = current.season === "winter";
-    if (winter) value = current.winter;
+    const meadow = current.season === "meadow";
     const customKhali = normalizeHex(value?.colors?.khali);
     const customLewis = normalizeHex(value?.colors?.lewis);
     const base = normalizeHex(value?.colors?.base) || DEFAULTS.colors.base;
@@ -73,10 +74,18 @@
       properties["--ice-top"] = blend(base, "#ECFAFF", .84);
       properties["--ice-bottom"] = blend(base, "#D7EAFF", .55);
       properties["--ice-tint"] = rgb(base);
-      for (const [name, color, deep] of [["accent", customKhali, "#564596"], ["lewis", customLewis, "#145A88"]]) {
+    }
+    if (meadow) {
+      properties["--meadow-bottom"] = blend(base, "#FFFBD8", .46);
+      properties["--meadow-tint"] = rgb(base);
+    }
+    if (winter || meadow) {
+      const palette = winter ? SettingsModel.WINTER : SettingsModel.MEADOW;
+      const inks = winter ? ["#564596", "#145A88"] : ["#943F39", "#2C612E"];
+      for (const [name, color, deep] of [["accent", customKhali, inks[0]], ["lewis", customLewis, inks[1]]]) {
         const personal = name === "accent" ? "khali" : "lewis";
         const ink = appearance === "dark" ? blend(color, "#FFFFFF", .50)
-          : color === SettingsModel.WINTER.colors[personal] ? deep : mix(color, 0, .55);
+          : color === palette.colors[personal] ? deep : mix(color, 0, .55);
         properties[name === "accent" ? "--yellow-deep" : "--blue-deep"] = ink;
         properties["--" + name + "-deep-rgb"] = rgb(ink);
       }
@@ -116,7 +125,7 @@
     },
   };
 
-  window.addEventListener("session-appearance-change", () => applyColors(sourceValue));
+  window.addEventListener("session-appearance-change", applyColors);
 
   if (!isAppAuthenticated()) return;
   try {
@@ -126,7 +135,7 @@
       sourceValue = value;
       current = SettingsModel.presets(value);
       window.setSiteSeason?.(current.season);
-      applyColors(value);
+      applyColors();
       document.getElementById("shared-settings-error")?.remove();
       ready = true;
       resolveReady(window.appSettings.current);

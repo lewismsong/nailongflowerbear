@@ -41,7 +41,7 @@ html { scroll-behavior: smooth; }
 .world-map path.visited { fill: var(--yellow); stroke: #fff7de; filter: drop-shadow(0 1px 1px rgba(74,53,36,0.18)); }
 .map-loading { color: var(--muted); font-size: 13px; }
 .map-legend { display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--muted); font-size: 11px; margin: 3px 0 0; }
-.map-legend span { width: 13px; height: 13px; border: 2px solid #fff7de; border-radius: 4px; background: var(--yellow); box-shadow: 0 1px 3px rgba(74,53,36,0.15); }
+.map-legend span { width: 13px; height: 13px; border: 1px solid #fff7de; border-radius: 4px; background: var(--yellow); box-shadow: 0 1px 3px rgba(74,53,36,0.15); }
 .visits-heading > span { font-size: 28px; }
 .visits-empty { color: var(--muted); font-size: 13px; line-height: 1.5; margin: 20px 0 4px; }
 .visits-list { min-height: 0; flex: 1; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: contain; list-style: none; margin: 17px -6px 0 0; padding: 0 6px 0 0; scrollbar-gutter: stable; }

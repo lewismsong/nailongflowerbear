@@ -129,7 +129,7 @@
 .todo-item:hover, .todo-item:focus-within { background: rgba(var(--accent-rgb), 0.1); }
 .todo-item.done { opacity: 0.58; }
 .todo-item.done .todo-text { text-decoration: line-through; }
-.todo-check { appearance: none; width: 19px; height: 19px; margin: 2px 0 0; border: 1.5px solid rgba(74, 53, 36, 0.28); border-radius: 6px; background: #fff; cursor: pointer; }
+.todo-check { appearance: none; width: 19px; height: 19px; margin: 2px 0 0; border: 1px solid rgba(74, 53, 36, 0.28); border-radius: 6px; background: #fff; cursor: pointer; }
 .todo-check:checked { border-color: var(--yellow-deep); background: var(--yellow); }
 .todo-check:checked::after { content: "✓"; display: block; color: var(--deep); font-size: 13px; font-weight: 800; line-height: 17px; text-align: center; }
 .todo-bear { font-size: 20px; line-height: 1.15; }

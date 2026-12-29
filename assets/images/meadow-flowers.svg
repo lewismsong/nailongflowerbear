@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="300" height="320" viewBox="0 0 300 320">
+  <defs>
+    <g id="flower">
+      <path d="M-4-7C-15-28 15-28 4-7C16-26 30-4 8 1C31 4 15 27 4 8C13 30-14 28-5 8C-15 26-32 4-8 1C-30-4-17-26-4-7Z"/>
+      <circle r="4"/>
+    </g>
+    <g id="stem">
+      <path d="M0 23Q-6 48 6 69M-1 45Q-25 43-25 25Q-8 25-1 45ZM0 52Q20 51 25 34Q6 33 0 52Z"/>
+      <use xlink:href="#flower"/>
+    </g>
+    <path id="sprig" d="M0 23Q-2 2 19-16M0 18Q-17 11-14-7Q1 0 0 18ZM4 6Q25 8 29-5Q10-7 4 6ZM12-9Q7-27 26-31Q25-16 12-9Z"/>
+  </defs>
+  <g fill="none" stroke="#a28a50" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity=".19">
+    <use xlink:href="#stem" transform="translate(54 55) rotate(-24) scale(.86)"/>
+    <use xlink:href="#flower" transform="translate(159 27) rotate(12) scale(.56)"/>
+    <use xlink:href="#sprig" transform="translate(244 61) rotate(-4) scale(.8)"/>
+    <use xlink:href="#flower" transform="translate(255 155) rotate(-14) scale(.79)"/>
+    <use xlink:href="#stem" transform="translate(159 132) rotate(24)"/>
+    <use xlink:href="#sprig" transform="translate(34 198) rotate(-56) scale(.75)"/>
+    <use xlink:href="#flower" transform="translate(86 258) rotate(-8) scale(.85)"/>
+    <use xlink:href="#stem" transform="translate(220 244) rotate(-19) scale(.68)"/>
+    <path d="M99 150h10m-5-5v10m74 108h9m-4-4v8m101-157h8m-4-4v8M16 289h8m-4-4v8"/>
+  </g>
+</svg>

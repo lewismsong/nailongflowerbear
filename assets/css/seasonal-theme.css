@@ -177,6 +177,7 @@
 :root[data-season="meadow"] body {
   padding-top: calc(var(--garland) * .78 + env(safe-area-inset-top, 0px));
   background:
+    url("../images/meadow-flowers.svg") center top / 300px 320px repeat,
     radial-gradient(ellipse at 0 10%, var(--sunlight), transparent 52%),
     radial-gradient(ellipse at 100% 5%, rgba(var(--meadow-tint), .25), transparent 40%),
     radial-gradient(ellipse at 100% 78%, rgba(var(--meadow-tint), .22), transparent 56%),
@@ -202,9 +203,9 @@
 :root[data-season="meadow"] :is(.bear-tab-image, .total-box) { box-shadow: 0 3px 10px var(--shade); }
 :root[data-season="meadow"] #beacon:not(:disabled):not(.on-call) {
   color: #502b19;
-  background: linear-gradient(150deg, #ffda87, #ffab70);
+  background: linear-gradient(155deg, #ffe89a 4%, #ffc16f 52%, #ff9167 98%);
   border: 2px solid #ffe9b6;
-  box-shadow: 0 5px 0 #ce713d, 0 9px 22px #fa872740;
+  box-shadow: 0 4px 2px #c47b4859, 0 8px 18px #cc762f29;
   animation: none;
 }
 :root[data-season="meadow"] #beacon.on-call { background: rgba(var(--lewis-rgb), .2); }

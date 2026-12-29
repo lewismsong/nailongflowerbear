@@ -6,7 +6,7 @@
   const MEADOW = { colors: { khali: "#EF948F", lewis: "#78B86A", base: "#A7D966" }, house: "bonfire" };
   const HOUSES = {
     bonfire: { label: "bonfire", image: "assets/images/bonfire.svg" },
-    igloo: { label: "igloo", image: "assets/images/optimized/igloo.webp" },
+    igloo: { label: "igloo", image: "assets/images/optimized/igloo.webp?v=2" },
     "christmas-tree": { label: "christmas tree", image: "assets/images/optimized/christmas-cat-tree.webp" },
     temple: { label: "temple", image: "assets/images/optimized/chinese-temple.webp" },
     "cat-house": { label: "cat house", image: "assets/images/optimized/cat-house.webp" },

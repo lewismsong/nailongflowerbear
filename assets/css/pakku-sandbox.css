@@ -107,3 +107,45 @@ body { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
 :root[data-appearance="dark"] .toy-slot.selected:hover { background: rgba(var(--accent-rgb), .24); }
 :root[data-appearance="dark"] .toy-slot img,
 :root[data-appearance="dark"] .toy-slot .suitcase-art { filter: brightness(.82) saturate(.8); }
+
+/* keep the full bakery window visible and extend the plank floor on tall screens. */
+:root[data-season="meadow"] .pakku-sandbox {
+  container-type: inline-size;
+  background: #b96436;
+}
+.bakery-scene { display: none; }
+:root[data-season="meadow"] .bakery-scene {
+  --bakery: url("../images/optimized/pakku-room-bakery.webp");
+  display: block;
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  pointer-events: none;
+  background: var(--bakery) center / 100% 100% no-repeat;
+}
+@supports (width: 1cqw) {
+  :root[data-season="meadow"] .bakery-scene {
+    /* repeat just the bottom three boards beneath the original artwork. */
+    background-image: var(--bakery), var(--bakery), var(--bakery), var(--bakery);
+    background-position: center top, center 21.2cqw, center 42.4cqw, center 63.6cqw;
+    background-size: 100% auto;
+  }
+}
+:root[data-season="meadow"] .sandbox-castle {
+  left: 3%;
+  width: 22.5%;
+  height: auto;
+  aspect-ratio: 440 / 280;
+  bottom: clamp(30%, calc(69% - 24cqw), 42%);
+}
+:root[data-season="meadow"] .sandbox-slide {
+  right: 30.5%;
+  width: 29%;
+  height: auto;
+  aspect-ratio: 1;
+  bottom: clamp(20%, calc(68% - 30cqw), 35%);
+}
+:root[data-season="meadow"] .sandbox-whale { left: 4%; }
+:root[data-season="meadow"] .sandbox-lamb { left: 18%; bottom: 12%; height: 18%; }
+:root[data-season="meadow"] .sandbox-seal { left: 32%; bottom: 11.5%; height: 18%; }
+:root[data-season="meadow"] .sandbox-suitcase { right: 8%; bottom: 10%; }

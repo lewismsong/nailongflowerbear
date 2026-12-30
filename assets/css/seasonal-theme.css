@@ -224,8 +224,10 @@
 :root[data-season="meadow"] .floor-leaf:nth-child(3n) { color: #ffcb57; }
 :root[data-season="meadow"] .floor-leaf::after { inset: 1px; width: auto; height: auto; border-radius: 50%; background: #f7992e; }
 :root[data-season="meadow"] .pakku-house-page { --room-frame: #b1c973; --room-frame-dark: #648043; --room-edge: #94ae67; }
+:root[data-season="meadow"] .park-lamb { bottom: 41%; }
+:root[data-season="meadow"] .park-seal { bottom: 40.3%; }
 :root[data-season="meadow"] .daisy-park {
-  background-image: url("../images/optimized/daisy-landscape.webp");
+  background-image: url("../images/optimized/daisy-landscape-meadow.webp");
   border-color: #b1c973;
   box-shadow: 0 5px 0 #648043, 0 12px 24px var(--shade);
 }

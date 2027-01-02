@@ -1,17 +1,24 @@
 (() => {
   "use strict";
   let season = "meadow";
+  let januaryChoice;
   try {
     const saved = localStorage.getItem("ily:activeTheme");
-    if (saved === "christmas" || saved === "winter") season = saved;
+    if (["christmas", "winter", "party"].includes(saved)) season = saved;
+    januaryChoice = JSON.parse(localStorage.getItem("ily:januaryChoice"));
   } catch {}
   window.setSiteSeason = next => {
-    season = next;
-    try { localStorage.setItem("ily:activeTheme", season); } catch {}
+    if (window.januaryYear) {
+      januaryChoice = { year: window.januaryYear, theme: next };
+      try { localStorage.setItem("ily:januaryChoice", JSON.stringify(januaryChoice)); } catch {}
+    } else {
+      season = next;
+      try { localStorage.setItem("ily:activeTheme", season); } catch {}
+    }
     updateSeasonalTheme();
   };
   const dateFormat = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Toronto", month: "2-digit", day: "2-digit"
+    timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit"
   });
   function dressPoofy() {
     const whale = document.querySelector("[data-poofy]");
@@ -25,7 +32,13 @@
     const month = parts.find(part => part.type === "month").value;
     const day = parts.find(part => part.type === "day").value;
     const birthday = month === "11" && day === "30";
-    const theme = birthday ? "birthday" : season;
+    const januaryYear = month === "01" ? parts.find(part => part.type === "year").value : null;
+    if (window.januaryYear !== januaryYear) {
+      window.januaryYear = januaryYear;
+      window.dispatchEvent(new Event("january-change"));
+    }
+    const januaryTheme = januaryChoice?.year === januaryYear ? januaryChoice.theme : "party";
+    const theme = birthday ? "birthday" : januaryYear ? januaryTheme : season;
     if (document.documentElement.dataset.season === theme) return;
     document.documentElement.dataset.season = theme;
     dressPoofy();

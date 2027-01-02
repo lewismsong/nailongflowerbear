@@ -62,7 +62,7 @@ dialog::backdrop { background: rgba(74,53,36,.18); }
 @media (max-width: 380px) { .settings-page { padding-inline: 18px; } .colour-rows { padding-inline: 12px; } .colour-controls { gap: 8px; } .house-options { gap: 8px; } .house-preview { padding: 6px; } .settings-footer { right: 18px; } }
 
 .season-section { margin-top: 24px; }
-.season-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(5px, 2vw, 14px); }
+.season-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(5px, 2vw, 14px); }
 .season-options label { position: relative; cursor: pointer; }
 .season-options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .season-options span { display: block; text-align: center; font-size: 14px; font-weight: 700; padding: 5px 5px 9px; border: 1px solid var(--card-edge); background: var(--card); border-radius: 16px; }
@@ -70,6 +70,8 @@ dialog::backdrop { background: rgba(74,53,36,.18); }
 .season-options input:checked + span::after { content: " ✓"; }
 .season-options input:focus-visible + span { outline: 2px solid var(--yellow-deep); outline-offset: 3px; }
 .season-options img, .season-options i { display: block; width: 100%; height: clamp(66px, 18vw, 98px); object-fit: cover; border-radius: 10px; margin-bottom: 7px; }
+.party-preview { background: url("../images/birthday-bunting.svg") center top / auto 30px repeat-x, linear-gradient(155deg, #ffe8c7, #fff8f0 47%, #facfd5); }
+@media (max-width: 520px) { .season-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .meadow-preview { background: url("../images/flower-garland.svg") center top / auto 32px repeat-x, linear-gradient(155deg, #ffedc8, #fffae3 40%, #bee78f); }
 @media (max-width: 420px) {
   .season-options span { font-size: 12px; padding-inline: 2px; }

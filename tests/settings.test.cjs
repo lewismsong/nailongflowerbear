@@ -173,3 +173,57 @@ test('meadow replaces the old winter default without modifying either saved them
   assert.equal(restored.christmas.colors.base, '#123456');
   assert.deepEqual(model.presetChanges(restored, draft), { activeTheme: 'meadow' });
 });
+
+test('january uses the birthday lamb without touching the usual house or colours', () => {
+  const saved = { activeTheme: 'meadow', meadow: { house: 'bonfire', colors: { base: '#ABCC88' } } };
+  const january = model.presets(saved, '2027');
+  assert.equal(january.season, 'party');
+  assert.equal(january.party.house, 'birthday-lamb');
+  assert.deepEqual(model.presetChanges(january, model.presets(saved, '2027')), {});
+  const draft = model.presets(saved, '2027');
+  draft.party.colors.base = '#CC8888';
+  assert.deepEqual(model.presetChanges(january, draft), { 'party/colors/base': '#CC8888' });
+  draft.season = 'winter';
+  const updates = model.presetChanges(january, draft);
+  assert.deepEqual(updates, { januaryChoice: { year: '2027', theme: 'winter' } });
+  const changed = { ...saved, ...updates };
+  assert.equal(model.presets(changed, '2027').season, 'winter');
+  assert.equal(model.presets(changed, '2028').season, 'party');
+  const february = model.presets(changed);
+  assert.equal(february.season, 'meadow');
+  assert.equal(february.meadow.house, 'bonfire');
+  assert.equal(february.meadow.colors.base, '#ABCC88');
+});
+
+test('the birthday month follows toronto midnight and keeps pakku’s day separate', () => {
+  let now = '2027-01-01T04:59:59Z';
+  let tick;
+  const stored = new Map([['ily:activeTheme', 'winter']]);
+  const dataset = {};
+  const window = { dispatchEvent() {} };
+  const context = vm.createContext({
+    window, Event,
+    Date: class extends Date { constructor() { super(now); } },
+    document: { documentElement: { dataset }, querySelector() {}, addEventListener() {} },
+    localStorage: { getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) },
+    setInterval(callback) { tick = callback; },
+  });
+  vm.runInContext(readFileSync('assets/js/seasonal-theme.js', 'utf8'), context);
+  assert.equal(dataset.season, 'winter');
+  now = '2027-01-01T05:00:00Z';
+  tick();
+  assert.equal(dataset.season, 'party');
+  assert.equal(window.januaryYear, '2027');
+  window.setSiteSeason('party');
+  assert.equal(stored.get('ily:activeTheme'), 'winter');
+  now = '2027-02-01T04:59:59Z';
+  tick();
+  assert.equal(dataset.season, 'party');
+  now = '2027-02-01T05:00:00Z';
+  tick();
+  assert.equal(window.januaryYear, null);
+  assert.equal(dataset.season, 'winter');
+  now = '2027-11-30T12:00:00Z';
+  tick();
+  assert.equal(dataset.season, 'birthday');
+});

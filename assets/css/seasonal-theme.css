@@ -11,10 +11,10 @@
   --accent-light: #FBE5F0; --accent-shadow: #CD91B0; --surface-warm: #FFF2F8;
 }
 [data-season="birthday"] .pakku-birthday-note { display: block; }
-[data-season="birthday"] .floor-leaf { width: 9px; height: 14px; border-radius: 2px; clip-path: none; background: #D6ACD8; }
-[data-season="birthday"] .floor-leaf:nth-child(2n) { background: #E5BC73; border-radius: 50%; width: 11px; height: 11px; }
-[data-season="birthday"] .floor-leaf:nth-child(3n) { background: var(--blue); }
-[data-season="birthday"] .floor-leaf::after { display: none; }
+:is([data-season="birthday"], [data-season="party"]) .floor-leaf { width: 9px; height: 14px; border-radius: 2px; clip-path: none; background: #D6ACD8; }
+:is([data-season="birthday"], [data-season="party"]) .floor-leaf:nth-child(2n) { background: #E5BC73; border-radius: 50%; width: 11px; height: 11px; }
+:is([data-season="birthday"], [data-season="party"]) .floor-leaf:nth-child(3n) { background: var(--blue); }
+:is([data-season="birthday"], [data-season="party"]) .floor-leaf::after { display: none; }
 [data-season="birthday"] .bear-tab-image { border-color: #DFABC9; box-shadow: 0 3px 12px rgba(151,83,118,.15); }
 
 :is([data-season="christmas"], [data-season="winter"]) .floor-leaf { width: 12px; height: 12px; background: #fff; clip-path: polygon(42% 0,58% 0,58% 32%,83% 17%,91% 31%,66% 46%,100% 46%,100% 60%,66% 60%,91% 76%,83% 90%,58% 75%,58% 100%,42% 100%,42% 75%,17% 90%,9% 76%,34% 60%,0 60%,0 46%,34% 46%,9% 31%,17% 17%,42% 32%); filter: drop-shadow(0 1px 1px rgba(71,102,86,.22)); }
@@ -131,7 +131,7 @@
 }
 
 /* meadow */
-:root[data-season="meadow"] {
+:root:is([data-season="meadow"], [data-season="party"]) {
   --meadow-tint: 167, 217, 102;
   --bg-top: #fff3cb;
   --bg-bottom: var(--meadow-bottom, #d0e99a);
@@ -173,33 +173,33 @@
   --shade: #100f0963;
   --sunlight: #ef852834;
 }
-:root[data-season="meadow"] body {
+:root:is([data-season="meadow"], [data-season="party"]) body {
   padding-top: calc(var(--garland) * .78 + env(safe-area-inset-top, 0px));
   background:
-    url("../images/meadow-flowers.svg") center top / 300px 320px repeat,
+    var(--wallpaper, url("../images/meadow-flowers.svg")) center top / 300px 320px repeat,
     radial-gradient(ellipse at 0 10%, var(--sunlight), transparent 52%),
-    radial-gradient(ellipse at 100% 5%, rgba(var(--meadow-tint), .25), transparent 40%),
-    radial-gradient(ellipse at 100% 78%, rgba(var(--meadow-tint), .22), transparent 56%),
+    radial-gradient(ellipse at 100% 5%, rgba(var(--theme-tint, var(--meadow-tint)), .25), transparent 40%),
+    radial-gradient(ellipse at 100% 78%, rgba(var(--theme-tint, var(--meadow-tint)), .22), transparent 56%),
     linear-gradient(155deg, var(--bg-top) 12%, var(--surface-warm) 44%, var(--bg-bottom) 100%);
   background-attachment: fixed;
 }
-:root[data-season="meadow"] body::before {
+:root:is([data-season="meadow"], [data-season="party"]) body::before {
   content: "";
   position: absolute;
   inset: env(safe-area-inset-top, 0px) 0 auto;
   height: var(--garland);
-  background: url("../images/flower-garland.svg") repeat-x center top / auto 100%;
+  background: var(--streamer, url("../images/flower-garland.svg")) repeat-x center top / auto 100%;
   filter: drop-shadow(0 2px 1px #61390225);
   z-index: 20;
   pointer-events: none;
 }
-:root[data-season="meadow"] :is(.cols, .toronto-page .france-header) {
+:root:is([data-season="meadow"], [data-season="party"]) :is(.cols, .toronto-page .france-header) {
   background: var(--paper);
   border-color: var(--card-edge);
   box-shadow: 0 12px 40px var(--shade);
 }
-:root[data-season="meadow"] :is(.col-right, .quick-notes, .bear-tab-image) { border-color: var(--card-edge); }
-:root[data-season="meadow"] :is(.bear-tab-image, .total-box) { box-shadow: 0 3px 10px var(--shade); }
+:root:is([data-season="meadow"], [data-season="party"]) :is(.col-right, .quick-notes, .bear-tab-image) { border-color: var(--card-edge); }
+:root:is([data-season="meadow"], [data-season="party"]) :is(.bear-tab-image, .total-box) { box-shadow: 0 3px 10px var(--shade); }
 :root[data-season="meadow"] #beacon:not(:disabled):not(.on-call) {
   color: #502b19;
   background: linear-gradient(155deg, #ffe89a 4%, #ffc16f 52%, #ff9167 98%);
@@ -207,9 +207,9 @@
   box-shadow: 0 4px 2px #c47b4859, 0 8px 18px #cc762f29;
   animation: none;
 }
-:root[data-season="meadow"] #beacon.on-call { background: rgba(var(--lewis-rgb), .2); }
+:root:is([data-season="meadow"], [data-season="party"]) #beacon.on-call { background: rgba(var(--lewis-rgb), .2); }
 :root[data-season="meadow"] .miss-petal { height: calc(var(--leaf-size) * 1.45); border-radius: 85% 10% 80% 20%; }
-:root[data-season="meadow"] #sky { z-index: 25; }
+:root:is([data-season="meadow"], [data-season="party"]) #sky { z-index: 25; }
 :root[data-season="meadow"] .floor-leaf {
   height: 12px;
   width: 12px;
@@ -223,17 +223,17 @@
 :root[data-season="meadow"] .floor-leaf:nth-child(even) { color: #fffef0; }
 :root[data-season="meadow"] .floor-leaf:nth-child(3n) { color: #ffcb57; }
 :root[data-season="meadow"] .floor-leaf::after { inset: 1px; width: auto; height: auto; border-radius: 50%; background: #f7992e; }
-:root[data-season="meadow"] .pakku-house-page { --room-frame: #b1c973; --room-frame-dark: #648043; --room-edge: #94ae67; }
-:root[data-season="meadow"] .park-lamb { bottom: 41%; }
-:root[data-season="meadow"] .park-seal { bottom: 40.3%; }
-:root[data-season="meadow"] .daisy-park {
+:root:is([data-season="meadow"], [data-season="party"]) .pakku-house-page { --room-frame: #b1c973; --room-frame-dark: #648043; --room-edge: #94ae67; }
+:root:is([data-season="meadow"], [data-season="party"]) .park-lamb { bottom: 41%; }
+:root:is([data-season="meadow"], [data-season="party"]) .park-seal { bottom: 40.3%; }
+:root:is([data-season="meadow"], [data-season="party"]) .daisy-park {
   background-image: url("../images/optimized/daisy-landscape-meadow.webp");
   border-color: #b1c973;
   box-shadow: 0 5px 0 #648043, 0 12px 24px var(--shade);
 }
-:root[data-season="meadow"] :is(.toy-slot, .park-toys button, .world-map) { background-color: var(--card); border-color: var(--card-edge); }
-:root[data-season="meadow"] :is(.toy-slot.selected, .park-toys button.selected) { border-color: var(--blue-deep); background-color: rgba(var(--lewis-rgb), .2); }
-:root[data-season="meadow"] .settings-footer { max-width: calc(100vw - 36px); padding: 9px; background: var(--surface-warm); border-radius: 18px; box-shadow: 0 4px 18px var(--shade); }
+:root:is([data-season="meadow"], [data-season="party"]) :is(.toy-slot, .park-toys button, .world-map) { background-color: var(--card); border-color: var(--card-edge); }
+:root:is([data-season="meadow"], [data-season="party"]) :is(.toy-slot.selected, .park-toys button.selected) { border-color: var(--blue-deep); background-color: rgba(var(--lewis-rgb), .2); }
+:root:is([data-season="meadow"], [data-season="party"]) .settings-footer { max-width: calc(100vw - 36px); padding: 9px; background: var(--surface-warm); border-radius: 18px; box-shadow: 0 4px 18px var(--shade); }
 /* keep each grid cell square at whole device-pixel scales. */
 .pixel-house[data-house="igloo"] { width: 160px; aspect-ratio: 80 / 56; }
 .pixel-house[data-house="bonfire"] { width: 128px; aspect-ratio: 64 / 56; }
@@ -254,6 +254,74 @@
   pointer-events: none;
 }
 @media (max-width: 600px) {
-  :root[data-season="meadow"] body { background-attachment: scroll; }
-  :root[data-season="meadow"] .cols { margin-top: -12px; }
+  :root:is([data-season="meadow"], [data-season="party"]) body { background-attachment: scroll; }
+  :root:is([data-season="meadow"], [data-season="party"]) .cols { margin-top: -12px; }
 }
+
+/* january birthdays */
+.birthday-wish { display: none; }
+:root[data-season="party"] {
+  --streamer: url("../images/birthday-bunting.svg");
+  --wallpaper: url("../images/birthday-sprinkles.svg");
+  --theme-tint: var(--party-tint, 246,183,192);
+  --garland: clamp(38px, 4vw, 50px);
+  --bg-top: #fff1df;
+  --bg-bottom: var(--party-bottom, #fad2d4);
+  --surface-warm: #fff8f0;
+  --paper: #fffbf5f5;
+  --deep: #613940;
+  --text: #50363a;
+  --muted: #785c5c;
+  --blue: #83b9b0;
+  --blue-deep: #265c57;
+  --lewis-rgb: 131,185,176;
+  --lewis-deep-rgb: 38,92,87;
+  --card: #fffdf68a;
+  --card-edge: #9b55522e;
+  --shade: #a85f5e1e;
+  --sunlight: #ffda9282;
+}
+:root[data-season="party"][data-appearance="dark"] {
+  --bg-top: #432f41;
+  --bg-bottom: #261d34;
+  --surface-warm: #332636;
+  --paper: #302433f7;
+  --deep: #ffebd7;
+  --text: #fff0e9;
+  --muted: #e0c3c4;
+  --yellow-deep: #ffc8c5;
+  --blue-deep: #a8dad1;
+  --card: #ffdfdc0d;
+  --card-edge: #ffded32f;
+  --dark-panel: #382b3c;
+  --dark-panel-raised: #49384f;
+  --dark-panel-text: var(--text);
+  --dark-panel-muted: var(--muted);
+  --shade: #120b1b4a;
+  --sunlight: #ffa95629;
+}
+[data-season="party"] .birthday-wish {
+  display: block;
+  margin: 10px 0 0;
+  font: 600 clamp(15px, 4vw, 18px)/1.35 'Fraunces', Georgia, serif;
+  text-align: center;
+  color: var(--yellow-deep);
+}
+[data-season="party"] .birthday-wish::before,
+[data-season="party"] .birthday-wish::after { content: "✦"; color: #eab361; font-size: .72em; margin-inline: .55em; }
+[data-season="party"] .beacon-zone { margin-top: 5px; }
+:root[data-season="party"] #beacon:not(:disabled):not(.on-call) {
+  color: #622d32;
+  background: linear-gradient(155deg, #ffe1a6, #ffb99e 48%, #f2949f);
+  border: 1px solid #ffe8c4;
+  box-shadow: 0 4px 2px #bf67604a, 0 9px 18px #d9666724;
+  animation: none;
+}
+[data-season="party"] .miss-snow { height: calc(var(--leaf-size) * 1.65); border-radius: 2px; box-shadow: none; }
+[data-season="party"] .miss-snow:nth-child(3n) { height: var(--leaf-size); border-radius: 50%; }
+[data-season="party"] .floor-leaf:nth-child(4n) { background: #f09288; }
+:root[data-season="party"] .pakku-house-page { --room-frame: #f5b098; --room-frame-dark: #b86a62; --room-edge: #db8175; }
+:root[data-season="party"] .daisy-park { border-color: #9ed5c6; box-shadow: 0 5px 0 #508980, 0 12px 24px var(--shade); }
+.pixel-house[data-house="birthday-lamb"] { width: clamp(100px, 26vw, 128px); aspect-ratio: 1; }
+.pixel-house[data-house="birthday-lamb"] img { transform: scale(1.28); }
+.house-option input[value="birthday-lamb"] + .house-preview img { transform: scale(1.25); }

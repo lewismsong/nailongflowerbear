@@ -87,8 +87,10 @@ function spawnParticles(count) {
   const sky = $("sky");
   if (!sky || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   sky.replaceChildren();
-  const meadow = document.documentElement.dataset.season === "meadow";
-  const colors = meadow ? ["#FF9785", "#FFC14D", "#F88F9A", "#98C95C", "#FFE599"] : ["#FFFFFF", "#F8FCFF", "#E8F0EC"];
+  const { season } = document.documentElement.dataset;
+  const meadow = season === "meadow";
+  const colors = season === "party" ? ["#E98D87", "#FAC36A", "#84C1AD", "#BDA4DF", "#F6AFBC"]
+    : meadow ? ["#FF9785", "#FFC14D", "#F88F9A", "#98C95C", "#FFE599"] : ["#FFFFFF", "#F8FCFF", "#E8F0EC"];
   for (let index = 0; index < count; index++) {
     const leaf = document.createElement("div");
     leaf.className = meadow ? "miss-snow miss-petal" : "miss-snow";

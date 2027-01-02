@@ -3,7 +3,7 @@
 
   const { normalize, normalizeHex, DEFAULTS } = SettingsModel;
   const root = document.documentElement;
-  let current = SettingsModel.presets(null);
+  let current = SettingsModel.presets(null, window.januaryYear);
   let sourceValue = null;
   let reference = null;
   let ready = false;
@@ -40,6 +40,7 @@
     const value = current[current.season];
     const winter = current.season === "winter";
     const meadow = current.season === "meadow";
+    const party = current.season === "party";
     const customKhali = normalizeHex(value?.colors?.khali);
     const customLewis = normalizeHex(value?.colors?.lewis);
     const base = normalizeHex(value?.colors?.base) || DEFAULTS.colors.base;
@@ -79,9 +80,13 @@
       properties["--meadow-bottom"] = blend(base, "#FFFBD8", .46);
       properties["--meadow-tint"] = rgb(base);
     }
-    if (winter || meadow) {
-      const palette = winter ? SettingsModel.WINTER : SettingsModel.MEADOW;
-      const inks = winter ? ["#564596", "#145A88"] : ["#943F39", "#2C612E"];
+    if (party) {
+      properties["--party-bottom"] = blend(base, "#FFF5EC", .44);
+      properties["--party-tint"] = rgb(base);
+    }
+    if (winter || meadow || party) {
+      const palette = party ? SettingsModel.PARTY : winter ? SettingsModel.WINTER : SettingsModel.MEADOW;
+      const inks = party ? ["#943F39", "#265C57"] : winter ? ["#564596", "#145A88"] : ["#943F39", "#2C612E"];
       for (const [name, color, deep] of [["accent", customKhali, inks[0]], ["lewis", customLewis, inks[1]]]) {
         const personal = name === "accent" ? "khali" : "lewis";
         const ink = appearance === "dark" ? blend(color, "#FFFFFF", .50)
@@ -116,7 +121,7 @@
 
   window.appSettings = {
     get current() { return normalize(current[current.season]); },
-    get presets() { return SettingsModel.presets(sourceValue); },
+    get presets() { return SettingsModel.presets(sourceValue, window.januaryYear); },
     ready: readyPromise,
     async apply(updates) {
       await readyPromise;
@@ -127,19 +132,25 @@
 
   window.addEventListener("session-appearance-change", applyColors);
 
+  function refreshTheme() {
+    current = SettingsModel.presets(sourceValue, window.januaryYear);
+    window.setSiteSeason?.(current.season);
+    applyColors();
+    window.dispatchEvent(new CustomEvent("app-settings-change", { detail: window.appSettings.current }));
+  }
+
   if (!isAppAuthenticated()) return;
+  window.addEventListener("january-change", () => {
+    if (ready) refreshTheme();
+  });
   try {
     reference = initializeFirebaseDatabase().ref("settings");
     reference.on("value", snapshot => {
-      const value = snapshot.val();
-      sourceValue = value;
-      current = SettingsModel.presets(value);
-      window.setSiteSeason?.(current.season);
-      applyColors();
+      sourceValue = snapshot.val();
+      refreshTheme();
       document.getElementById("shared-settings-error")?.remove();
       ready = true;
       resolveReady(window.appSettings.current);
-      window.dispatchEvent(new CustomEvent("app-settings-change", { detail: window.appSettings.current }));
     }, reportError);
   } catch (error) {
     reportError(error);

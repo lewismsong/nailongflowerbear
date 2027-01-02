@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 48" width="360" height="48">
+  <defs>
+    <path id="flag" d="M-11 0H11L1 21Q0 23-1 21Z"/>
+    <path id="heart" d="M0 12C-10 5-2 2 0 6C2 2 10 5 0 12" fill="#fff8ec"/>
+    <path id="star" d="M0-6Q1-1 5 0Q1 1 0 6Q-1 1-5 0Q-1-1 0-6" fill="#eeb05f"/>
+    <g id="bow" fill="#ee938c">
+      <path d="M0 0Q-15-11-11 1Q-10 6-1 1L-6 11L-2 9L0 2L3 11L6 10L1 1Q13 7 11-2Q10-8 0 0"/>
+      <circle r="2.6" fill="#cf6865"/>
+    </g>
+  </defs>
+  <path d="M-90 19Q-45 19 0 1Q90 37 180 1Q270 37 360 1Q405 19 450 19" fill="none" stroke="#bb846d" stroke-width="1.5"/>
+  <g transform="translate(24 9) rotate(16)"><use href="#flag" fill="#f4a6a2"/><use href="#heart"/></g>
+  <use href="#flag" transform="translate(57 16) rotate(8)" fill="#ffcf7a"/>
+  <g transform="translate(90 19)"><use href="#flag" fill="#89c6b9"/><use href="#heart"/></g>
+  <use href="#flag" transform="translate(123 16) rotate(-8)" fill="#e7aac4"/>
+  <g transform="translate(156 9) rotate(-16)"><use href="#flag" fill="#beafe0"/><use href="#heart"/></g>
+  <use href="#bow" x="180" y="3"/>
+  <use href="#flag" transform="translate(204 9) rotate(16)" fill="#89c6b9"/>
+  <g transform="translate(237 16) rotate(8)"><use href="#flag" fill="#f19589"/><use href="#heart"/></g>
+  <use href="#flag" x="270" y="19" fill="#ffcf7a"/>
+  <g transform="translate(303 16) rotate(-8)"><use href="#flag" fill="#beafe0"/><use href="#heart"/></g>
+  <use href="#flag" transform="translate(336 9) rotate(-16)" fill="#f6aeca"/>
+  <use href="#star" x="36" y="34"/><use href="#star" x="144" y="34"/>
+  <use href="#star" x="216" y="34"/><use href="#star" x="324" y="34"/>
+  <use href="#bow" y="3"/><use href="#bow" x="360" y="3"/>
+</svg>

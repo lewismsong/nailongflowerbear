@@ -4,7 +4,9 @@
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 
   window.PakkuSandbox = class {
-    constructor(pet) {
+    constructor(pet, { storageKey = KEY, visiting = false } = {}) {
+      this.key = storageKey;
+      this.visiting = visiting;
       this.pet = pet;
       this.area = document.getElementById('pakku-sandbox');
       this.slide = document.getElementById('sandbox-slide');
@@ -15,13 +17,15 @@
       this.inSuitcase = false;
       this.yarnX = .14;
       this.yarnRun = null;
-      const saved = appStorage.getJson(KEY, {});
+      const saved = appStorage.getJson(this.key, {});
       this.inside = saved.inside === true;
       this.x = Number.isFinite(saved.x) ? clamp(saved.x, 0, 1) : .2;
       this.y = Number.isFinite(saved.y) ? clamp(saved.y, 0, 1) : .8;
       this.lastSave = 0;
       this.ride = null;
       if (this.inside) this.activate();
+      window.addEventListener('pagehide', () => { if (this.inside) this.save(); });
+      if (this.visiting) return;
       const ride = () => {
         if (!this.inside) return;
         this.startSlide();
@@ -34,7 +38,6 @@
       document.getElementById('suitcase-option').addEventListener('click', () => this.startSuitcase());
       this.castle.addEventListener('click', () => this.startCastle());
       document.getElementById('castle-option').addEventListener('click', () => this.startCastle());
-      window.addEventListener('pagehide', () => this.save());
     }
 
     bounds() {
@@ -55,11 +58,11 @@
 
     activate() {
       this.pet.cat.classList.add('in-sandbox');
-      this.pet.cat.setAttribute('aria-label', 'Pakku at home; drag him onto a toy or out to explore');
+      this.pet.cat.setAttribute('aria-label', this.visiting ? 'Daisy in the house, drag her out to explore' : 'Pakku at home, drag him onto a toy or out to explore');
     }
 
     save() {
-      appStorage.setJson(KEY, { inside: this.inside, x: this.x, y: this.y });
+      appStorage.setJson(this.key, { room: 'house', inside: this.inside, x: this.x, y: this.y });
     }
 
     beginDrag() {
@@ -70,7 +73,7 @@
       this.pet.cat.classList.remove('is-sliding');
       this.pet.cat.style.clipPath = '';
       this.pet.cat.classList.remove('in-castle');
-      this.castle.dataset.peek = '';
+      if (!this.visiting) this.castle.dataset.peek = '';
     }
 
     cancelDrag() {
@@ -93,6 +96,7 @@
       this.y = clamp((point.y - r.top - this.pet.cat.offsetHeight / 2) / Math.max(1, r.height - this.pet.cat.offsetHeight), 0, 1);
       this.place();
       this.save();
+      if (this.visiting) return true;
       if (this.contains(this.castle.getBoundingClientRect(), point.x, point.y)) this.startCastle();
       else if (this.contains(this.suitcase.getBoundingClientRect(), point.x, point.y)) this.startSuitcase();
       else if (this.contains(this.yarn.getBoundingClientRect(), point.x, point.y)) this.startYarn();
@@ -109,8 +113,8 @@
       this.pet.cat.classList.remove('in-sandbox', 'is-sliding');
       this.pet.cat.style.clipPath = '';
       this.pet.cat.classList.remove('in-castle');
-      this.castle.dataset.peek = '';
-      this.pet.cat.setAttribute('aria-label', 'drag Pakku or select him to send some love');
+      if (!this.visiting) this.castle.dataset.peek = '';
+      this.pet.cat.setAttribute('aria-label', this.visiting ? 'drag Daisy or select her to howl' : 'drag Pakku or select him to send some love');
       this.pet.catDrag.setPosition(this.pet.catDrag.x, keepDropPosition ? this.pet.catDrag.bottom : 8);
       this.pet.previousBehavior = '';
       this.pet.catDrag.save();
@@ -211,7 +215,7 @@
       this.castle.dataset.peek = reduced ? 'left' : t >= .8 && t < 2.5 ? 'left' : t >= 3 && t < 4.8 ? 'right' : '';
       if (t >= (reduced ? 2.5 : 5.4)) {
         this.castleRun = null;
-        this.castle.dataset.peek = '';
+        if (!this.visiting) this.castle.dataset.peek = '';
         cat.classList.remove('in-castle');
         this.rememberPosition();
         this.save();
@@ -294,7 +298,7 @@
     }
 
     update(time, dt, behavior) {
-      this.renderYarn();
+      if (!this.visiting) this.renderYarn();
       if (this.pet.catDrag.isDragging) {
         return this.inside;
       }

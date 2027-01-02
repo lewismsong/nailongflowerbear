@@ -38,20 +38,20 @@ test('all navigation pages load daisy once after shared drag support',()=>{
  assert(!fs.readFileSync(path.join(root,'pakku.html'),'utf8').includes('id="sandbox-samoyed"'));
  assert(!fs.readFileSync(path.join(root,'assets/css/pakku-sandbox.css'),'utf8').includes('.pixel-cat.in-sandbox {'));
 });
-test('daisy restores roaming state, rejects pakku’s room and ignores the corner sprite',()=>{
+test('daisy restores roaming state and ignores the corner sprite',()=>{
  const storage=new Map([['ily:daisyPosition',{x:120,bottom:8,direction:1}]]);
  const cat={style:{setProperty(){}},classList:{remove(){}},setAttribute(){},addEventListener(){},getBoundingClientRect:()=>({left:120,top:120,width:92,height:92})};
  let destination,tree=null;
  const room={getBoundingClientRect:()=>({left:100,top:100,right:400,bottom:400})};
  const window={innerHeight:800,addEventListener(){},matchMedia:()=>({matches:false}),location:{assign:p=>destination=p},CompanionDraggable:class{constructor(el,options){this.options=options;this.x=120;this.bottom=8;this.dragged=true;}clamp(){}render(){}save(){}setPosition(x,bottom){this.x=x;this.bottom=bottom}}};
- const document={hidden:false,body:{appendChild(){}},getElementById:id=>id==='pakku-sandbox'?room:null,createElement:()=>cat,querySelector:()=>tree};
+ const document={hidden:false,body:{appendChild(){}},getElementById:()=>null,createElement:()=>cat,querySelector:()=>tree};
  const context={window,document,performance:{now:()=>0},requestAnimationFrame(){},isAppAuthenticated:()=>true,appStorage:{getJson:(k,f)=>storage.get(k)||f,setJson:(k,v)=>storage.set(k,v)}};
  const draggable=window.CompanionDraggable;
  vm.runInNewContext(fs.readFileSync(path.join(root,'assets/js/pixel-companions.js'),'utf8'),{...context,isAppAuthenticated:()=>false});
  window.CompanionDraggable=draggable;
  vm.runInNewContext(fs.readFileSync(path.join(root,'assets/js/daisy-companion.js'),'utf8'),context);
- const daisy=window.initializeDaisy();assert.equal(cat.hidden,false);assert(daisy.catDrag.options.onDrop());assert.equal(daisy.catDrag.bottom,8);
- tree=room;document.getElementById=()=>null;
+ const daisy=window.initializeDaisy();assert.equal(cat.hidden,false);
+ tree=room;
  assert.equal(daisy.catDrag.options.onDrop(),false);assert.equal(destination,undefined);
  assert.equal(storage.has('ily:daisyPark'),false);assert.equal(storage.has('ily:pakkuSandbox'),false);
 });

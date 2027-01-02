@@ -205,26 +205,57 @@
 
   window.CompanionDraggable = PersistentDraggable;
 
-  // a pet can roam, stay in its own room or occupy one classroom chair.
-  window.attachPetRoom = (pet, key, home) => {
+  const petKeys = { "ily:pakkuSandbox": "pakku", "ily:daisyPark": "daisy" };
+  const currentRoom = window.ClassroomSeat ? "classroom" : window.PakkuSandbox ? "house" : window.DaisyPark ? "park" : null;
+  const visitors = new Map();
+
+  function savedRoom(key, state) {
+    // older saves only recorded whether a pet was in its own room.
+    if (state.inside) return state.room || (petKeys[key] === "pakku" ? "house" : "park");
+    return [0, 1, 2].includes(state.classroomSeat) ? "classroom" : null;
+  }
+
+  function announceRoom() {
+    if (!currentRoom) return;
+    const status = document.getElementById("room-status");
+    const present = Object.values(petKeys).filter(name => visitors.get(name)?.inside);
+    status.textContent = present.length
+      ? present.join(" and ") + (present.length === 1 ? " is" : " are") + " in the " + currentRoom
+      : "pakku and daisy are out exploring";
+  }
+
+  window.attachPetRoom = (pet, key) => {
     const saved = appStorage.getJson(key, {});
-    const seated = [0, 1, 2].includes(saved.classroomSeat);
-    if (window.ClassroomSeat && !saved.inside) {
-      return new window.ClassroomSeat(pet, key, seated ? saved.classroomSeat : null);
+    const location = savedRoom(key, saved);
+    const name = petKeys[key];
+    pet.cat.hidden = Boolean(location && location !== currentRoom);
+    let room = null;
+    if (!pet.cat.hidden && currentRoom) {
+      if (currentRoom === "classroom") {
+        room = new window.ClassroomSeat(pet, key, saved.classroomSeat ?? null, name);
+      } else if (currentRoom === "house") {
+        room = new window.PakkuSandbox(pet, { storageKey: key, visiting: name === "daisy" });
+      } else {
+        room = new window.DaisyPark(pet, { storageKey: key, visiting: name === "pakku" });
+      }
     }
-    if (home && !seated) return home();
-    pet.cat.hidden = seated || saved.inside === true;
-    if (seated && home) {
-      document.querySelector(".room-location").hidden = false;
-    }
-    return null;
+    visitors.set(name, room);
+    announceRoom();
+    return room;
   };
 
-  // refresh a cached page only if a pet moved between rooms while it was away.
+  window.dropPet = pet => {
+    if (!pet.catDrag.dragged || !pet.sandbox?.drop()) return false;
+    announceRoom();
+    return true;
+  };
+
+  // refresh cached pages when a pet has moved to another room or chair.
   function roomLocations() {
-    return ["ily:pakkuSandbox", "ily:daisyPark"].map(key => {
-      const room = appStorage.getJson(key, {});
-      return room.inside ? "home" : room.classroomSeat ?? "out";
+    return Object.keys(petKeys).map(key => {
+      const state = appStorage.getJson(key, {});
+      const location = savedRoom(key, state);
+      return location === "classroom" ? state.classroomSeat : location;
     }).join(",");
   }
   let lastLocations;
@@ -255,8 +286,7 @@
       this.createDraggables();
       this.attachEvents();
       this.clampAndRender();
-      this.sandbox = window.attachPetRoom(this, "ily:pakkuSandbox",
-        window.PakkuSandbox && (() => new window.PakkuSandbox(this)));
+      this.sandbox = window.attachPetRoom(this, "ily:pakkuSandbox");
       if (!this.cat.hidden) requestAnimationFrame((frameTime) => this.update(frameTime));
     }
 
@@ -280,19 +310,7 @@
         getExtraState: () => ({ direction: this.direction }),
         onDragStart: () => this.sandbox?.beginDrag?.(),
         onCancel: () => this.sandbox?.cancelDrag(),
-        onDrop: () => {
-          if (!this.catDrag.dragged) return false;
-          const park = document.getElementById("daisy-park");
-          if (park) {
-            const r = park.getBoundingClientRect(), c = this.cat.getBoundingClientRect();
-            const x = c.left + c.width / 2, y = c.top + c.height / 2;
-            if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
-              this.catDrag.setPosition(this.catDrag.x, 8);
-              return true;
-            }
-          }
-          return this.sandbox?.drop() || false;
-        },
+        onDrop: () => window.dropPet(this),
       });
 
       this.houseDrag = new PersistentDraggable(this.house, {

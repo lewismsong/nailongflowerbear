@@ -2,32 +2,9 @@
   "use strict";
 
   const room = document.getElementById("classroom");
-  const status = document.getElementById("classroom-status");
-  const chairs = [.196, .5, .804];
+  // stinky has the middle chair. retain the original outer seat numbers for saved games.
+  const chairs = { 0: .196, 2: .804 };
   const students = new Map();
-  const homes = [
-    { key: "ily:pakkuSandbox", name: "pakku", href: "pakku.html" },
-    { key: "ily:daisyPark", name: "daisy", href: "daisy.html" },
-  ];
-
-  function announce() {
-    status.replaceChildren();
-    for (const { key, name, href } of homes) {
-      if (!appStorage.getJson(key, {}).inside) continue;
-      const link = document.createElement("a");
-      link.href = href;
-      link.textContent = name;
-      if (status.childNodes.length) status.append(" and ");
-      status.append(link);
-    }
-    if (status.childNodes.length) {
-      status.prepend("bring ");
-      status.append(" out to join the class.");
-    } else {
-      const count = [...students.values()].filter(student => student.inside).length;
-      status.textContent = ["drag pakku and daisy into class.", "one more friend to go!", "everyone’s here!"][count];
-    }
-  }
 
   function arrange() {
     for (const student of students.values()) student.place();
@@ -37,30 +14,36 @@
   window.addEventListener("load", arrange);
   if (window.ResizeObserver) new ResizeObserver(arrange).observe(room);
   document.fonts?.ready.then(arrange);
-  announce();
 
   window.ClassroomSeat = class {
-    constructor(pet, key, seat) {
+    constructor(pet, key, seat, name) {
       this.pet = pet;
       this.key = key;
-      this.name = homes.find(home => home.key === key).name;
+      this.name = name;
       this.roamingLabel = pet.cat.getAttribute("aria-label");
       this.seat = null;
       students.set(key, this);
-      if (seat !== null) this.sit(chairs[seat]);
+      if (seat !== null) {
+        const previous = seat;
+        if (seat === 1) {
+          const other = name === "pakku" ? "ily:daisyPark" : "ily:pakkuSandbox";
+          seat = appStorage.getJson(other, {}).classroomSeat === 0 ? 2 : 0;
+        }
+        this.sit(chairs[seat]);
+        if (this.seat !== previous) this.save();
+      }
     }
 
     get inside() { return this.seat !== null; }
 
     sit(x) {
       // choose the closest free front-row chair, even on a drop over the back row.
-      const available = [0, 1, 2].filter(index =>
+      const available = [0, 2].filter(index =>
         ![...students.values()].some(student => student !== this && student.seat === index));
       this.seat = available.sort((a, b) => Math.abs(chairs[a] - x) - Math.abs(chairs[b] - x))[0];
       this.pet.cat.dataset.behavior = "sitting";
       this.pet.cat.setAttribute("aria-label", this.name + " in class, drag to another chair or out to explore");
       this.place();
-      announce();
     }
 
     place() {
@@ -93,7 +76,6 @@
         cat.setAttribute("aria-label", this.roamingLabel);
         this.pet.previousBehavior = "";
         catDrag.setPosition(c.left + (c.width - cat.offsetWidth) / 2, 8);
-        announce();
       }
       this.save();
       return true;

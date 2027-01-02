@@ -38,6 +38,5 @@
 .kaia { left: 19.6%; width: 11.6%; }
 .poofy { left: 50%; width: 14%; }
 .yuki { left: 80.4%; width: 12.4%; }
-#classroom-status { margin: 24px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
-#classroom-status a { color: var(--yellow-deep); }
+.stinky { left: 50%; bottom: 12.5%; width: 12%; }
 .classroom-page .pixel-cat, .classroom-page .pixel-daisy { z-index: 61; }

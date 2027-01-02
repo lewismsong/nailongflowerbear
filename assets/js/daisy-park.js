@@ -9,28 +9,28 @@
       this.lake = document.getElementById("daisy-lake");
       this.bed = document.getElementById("daisy-bed");
       this.plane = document.getElementById("daisy-airplane");
-      this.status = document.getElementById("daisy-status");
-      const state = appStorage.getJson(this.key, options.initialState);
+      this.visiting = options.visiting;
+      const state = appStorage.getJson(this.key, options.initialState || {});
       this.inside = state.inside === true;
       this.x = Number.isFinite(state.x) ? clamp(state.x, 0, 1) : .68;
       this.y = Number.isFinite(state.y) ? clamp(state.y, 0, 1) : .7;
       this.mode = null;
       this.elapsed = 0;
       this.lastSave = 0;
+      if (this.inside) this.activate();
+      if (this.visiting) return;
       for (const id of ["daisy-lake", "lake-option"]) document.getElementById(id).addEventListener("click", () => this.start("swim"));
       for (const id of ["daisy-bed", "bed-option"]) document.getElementById(id).addEventListener("click", () => this.start("bed"));
       document.getElementById("airplane-option").addEventListener("click", () => this.start("fly"));
-      this.announce();
     }
     bounds() {
       const r = this.area.getBoundingClientRect();
       return { left: r.left + this.area.clientLeft, top: r.top + this.area.clientTop, width: this.area.clientWidth, height: this.area.clientHeight };
     }
     contains(r, x, y) { return x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height; }
-    activate() { this.pet.cat.setAttribute("aria-label", "Daisy in her park; drag her onto a toy or out to explore"); this.announce(); }
-    announce() { this.status.textContent = !this.inside ? "daisy is out exploring." : this.mode === "swim" ? "just keep swimming, daisy!" : this.mode === "fly" ? "up in the clouds, daisy!" : this.mode === "bed" ? "sweet dreams, daisy." : "play with daisy!"; }
-    save() { appStorage.setJson(this.key, { inside: this.inside, x: this.x, y: this.y }); }
-    beginDrag() { this.mode = null; this.pet.cat.classList.remove("is-swimming"); this.pet.cat.classList.remove("is-flying"); this.plane.hidden = true; this.pet.cat.style.clipPath = ""; this.announce(); }
+    activate() { this.pet.cat.setAttribute("aria-label", this.visiting ? "Pakku in the park, drag him out to explore" : "Daisy in her park, drag her onto a toy or out to explore"); }
+    save() { appStorage.setJson(this.key, { room: "park", inside: this.inside, x: this.x, y: this.y }); }
+    beginDrag() { this.mode = null; this.pet.cat.classList.remove("is-swimming"); this.pet.cat.classList.remove("is-flying"); if (!this.visiting) this.plane.hidden = true; this.pet.cat.style.clipPath = ""; }
     cancelDrag() { if (this.inside) this.place(); }
     drop() {
       const c = this.pet.cat.getBoundingClientRect();
@@ -38,10 +38,11 @@
       if (!this.contains(this.bounds(), x, y)) {
         if (!this.inside) return false;
         this.inside = false; this.beginDrag(); this.save();
-        this.pet.cat.setAttribute("aria-label", "drag Daisy or select her to howl");
+        this.pet.cat.setAttribute("aria-label", this.visiting ? "drag Pakku or select him to send some love" : "drag Daisy or select her to howl");
         return true;
       }
       this.inside = true; this.activate(); this.rememberPosition(); this.place(); this.save();
+      if (this.visiting) return true;
       if (this.contains(this.lake.getBoundingClientRect(), x, y)) this.start("swim");
       else if (this.contains(this.bed.getBoundingClientRect(), x, y)) this.start("bed");
       return true;
@@ -59,7 +60,7 @@
     }
     place() { const r = this.bounds(); this.placeAt(r.left + this.x * Math.max(0, r.width - this.pet.cat.offsetWidth), r.top + this.y * Math.max(0, r.height - this.pet.cat.offsetHeight)); }
     rememberPosition() { const r = this.bounds(), c = this.pet.cat.getBoundingClientRect(); this.x = clamp((c.left - r.left) / Math.max(1, r.width - c.width), 0, 1); this.y = clamp((c.top - r.top) / Math.max(1, r.height - c.height), 0, 1); }
-    start(mode) { if (!this.inside || this.pet.catDrag.isDragging) return; this.beginDrag(); this.mode = mode; this.elapsed = 0; this.announce(); if (mode === "fly") { this.pet.cat.classList.add("is-flying"); this.plane.hidden = false; this.fly(0); } }
+    start(mode) { if (!this.inside || this.pet.catDrag.isDragging) return; this.beginDrag(); this.mode = mode; this.elapsed = 0; if (mode === "fly") { this.pet.cat.classList.add("is-flying"); this.plane.hidden = false; this.fly(0); } }
     swim(dt) {
       this.elapsed += dt;
       const r = this.lake.getBoundingClientRect(), c = this.pet.cat;

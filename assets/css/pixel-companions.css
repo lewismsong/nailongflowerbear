@@ -189,5 +189,4 @@
   .pixel-cat-heart { animation-duration: 0.7s; animation-timing-function: ease-out; }
 }
 
-.room-location { text-align: center; font-size: 14px; color: var(--muted); }
-.room-location a { color: var(--yellow-deep); }
+.room-location { margin: 24px 0 0; min-height: 22px; text-align: center; font-size: 14px; line-height: 1.55; color: var(--muted); }

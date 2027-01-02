@@ -12,7 +12,6 @@
 .park-toys button:hover { background: #fff8e5; }
 .park-toys img { width: 54px; height: 44px; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
 .park-toys button:focus-visible, .daisy-lake:focus-visible, .daisy-bed:focus-visible { outline: 2px solid #617c69; outline-offset: 3px; border-radius: 10px; }
-.daisy-status { color: var(--muted); font-size: 13px; min-height: 20px; margin-top: 22px; }
 .pixel-daisy.is-swimming .pixel-daisy-sprite { background-position: 0 0; animation: pixelDaisyRunningFrames .9s steps(1,end) infinite; }
 @media(max-width: 440px) { .park-layout { grid-template-columns: minmax(0, 1fr) 64px; gap: 8px; height: 320px; }.daisy-park { border-width: 6px; border-radius: 16px; }.park-toys img { width: 42px; height: 36px; } }
 

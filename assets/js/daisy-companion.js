@@ -9,7 +9,6 @@
 
   class DaisyCompanion {
     constructor() {
-      this.area = document.getElementById("daisy-park");
       this.cat = document.getElementById("pixel-daisy") || document.createElement("button");
       this.cat.id = "pixel-daisy";
       this.cat.className = "pixel-daisy";
@@ -31,23 +30,9 @@
         getExtraState: () => ({ direction: this.direction }),
         onDragStart: () => { this.howlingUntil = 0; this.sandbox?.beginDrag?.(); },
         onCancel: () => this.sandbox?.cancelDrag(),
-        onDrop: () => {
-          if (!this.catDrag.dragged) return false;
-          const c = this.cat.getBoundingClientRect();
-          const x = c.left + c.width / 2, y = c.top + c.height / 2;
-          const otherRoom = document.getElementById("pakku-sandbox");
-          if (otherRoom) {
-            const r = otherRoom.getBoundingClientRect();
-            if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
-              this.catDrag.setPosition(this.catDrag.x, 8);
-              return true;
-            }
-          }
-          return this.sandbox?.drop() || false;
-        }
+        onDrop: () => window.dropPet(this)
       });
-      this.sandbox = window.attachPetRoom(this, ROOM_KEY, this.area && window.DaisyPark && (() =>
-        new window.DaisyPark(this, { storageKey: ROOM_KEY, initialState: { inside: false } })));
+      this.sandbox = window.attachPetRoom(this, ROOM_KEY);
       this.cat.addEventListener("click", () => {
         if (this.catDrag.consumeSuppressedClick()) return;
         this.sandbox?.beginDrag?.();

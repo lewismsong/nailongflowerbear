@@ -1,20 +1,31 @@
 .classroom-page { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
 .classroom-main {
-  width: min(100% - 40px, 720px);
-  margin: clamp(24px, 5vh, 44px) auto 0;
+  width: min(100% - 28px, 780px);
+  margin: clamp(24px, 6vh, 48px) auto 0;
   text-align: center;
 }
-.classroom-main h1 { margin: 0 0 25px; font: 700 clamp(28px, 6vw, 42px) 'Fraunces', Georgia, serif; }
-#classroom {
-  position: relative;
+.classroom-main h1 { margin: 0 0 24px; font: 700 clamp(28px, 6vw, 42px) 'Fraunces', Georgia, serif; }
+/* match the house and park after their 100px toy column and 16px gap. */
+.classroom-frame {
+  width: calc(100% - 116px);
+  height: 420px;
+  margin-inline: auto;
+  border: 8px solid #b4cc84;
   overflow: hidden;
-  border-radius: clamp(12px, 2.5vw, 20px);
+  border-radius: 20px;
   background: #f9c997;
-  box-shadow: 0 0 0 6px #b4cc84, 0 5px 0 6px #748f50, 0 16px 24px #75421829;
+  box-shadow: 0 5px 0 #748f50, 0 16px 24px #75421829;
   user-select: none;
   -webkit-user-select: none;
 }
-.classroom-scene { display: block; width: 100%; height: auto; }
+@media (max-width: 520px) {
+  .classroom-frame { width: 100%; height: 350px; }
+}
+@media (max-width: 440px) {
+  .classroom-frame { border-width: 6px; border-radius: 16px; }
+}
+#classroom { position: relative; height: 100%; }
+.classroom-scene { display: block; width: 100%; height: 100%; object-fit: fill; }
 .classmate {
   position: absolute;
   bottom: 39.8%;

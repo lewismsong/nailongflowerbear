@@ -224,8 +224,6 @@
 :root[data-season="meadow"] .floor-leaf:nth-child(3n) { color: #ffcb57; }
 :root[data-season="meadow"] .floor-leaf::after { inset: 1px; width: auto; height: auto; border-radius: 50%; background: #f7992e; }
 :root:is([data-season="meadow"], [data-season="party"]) .pakku-house-page { --room-frame: #b1c973; --room-frame-dark: #648043; --room-edge: #94ae67; }
-:root:is([data-season="meadow"], [data-season="party"]) .park-lamb { bottom: 41%; }
-:root:is([data-season="meadow"], [data-season="party"]) .park-seal { bottom: 40.3%; }
 :root:is([data-season="meadow"], [data-season="party"]) .daisy-park {
   background-image: url("../images/optimized/daisy-landscape-meadow.webp");
   border-color: #b1c973;

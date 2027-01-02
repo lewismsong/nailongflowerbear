@@ -5,7 +5,10 @@
   const WINTER = { colors: { khali: "#A69CEB", lewis: "#61BCE9", base: "#89C8FF" }, house: "igloo" };
   const MEADOW = { colors: { khali: "#EF948F", lewis: "#78B86A", base: "#A7D966" }, house: "bonfire" };
   const PARTY = { colors: { khali: "#EF948F", lewis: "#83B9B0", base: "#F6B7C0" }, house: "birthday-lamb" };
+  // never saved or offered in settings.
+  const BLUE = { colors: { khali: "#7DB9EA", lewis: "#3A6FB5", base: "#9CCBF2" }, house: "bear-house" };
   const HOUSES = {
+    "bear-house": { label: "bear house", image: "assets/images/optimized/bear-house.webp?v=1" },
     "birthday-lamb": { label: "birthday lamb", image: "assets/images/optimized/birthday-lamb.webp" },
     bonfire: { label: "bonfire", image: "assets/images/bonfire.svg?v=2" },
     igloo: { label: "igloo", image: "assets/images/optimized/igloo.webp?v=3" },
@@ -71,7 +74,7 @@
     return updates;
   }
 
-  const model = { DEFAULTS, WINTER, MEADOW, PARTY, HOUSES, normalizeHex, normalize, changes, presets, presetChanges };
+  const model = { DEFAULTS, WINTER, MEADOW, PARTY, BLUE, HOUSES, normalizeHex, normalize, changes, presets, presetChanges };
   globalThis.SettingsModel = model;
   if (typeof module !== "undefined") module.exports = model;
 })();

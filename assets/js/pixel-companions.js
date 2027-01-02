@@ -327,6 +327,11 @@
       this.house.dataset.house = selection;
       this.house.querySelector("img").src = house.image;
       this.house.setAttribute("aria-label", `drag the ${house.label} or select it to make it shake`);
+      // houses differ in size, so keep a live swap inside the window.
+      if (this.houseDrag) {
+        this.houseDrag.clamp();
+        this.houseDrag.render();
+      }
     }
 
     shakeHouse() {

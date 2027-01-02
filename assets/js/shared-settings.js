@@ -36,17 +36,23 @@
     return hex.match(/[\da-f]{2}/gi).map(channel => parseInt(channel, 16)).join(", ");
   }
 
+  const blueEdition = () => root.dataset.edition === "blue";
+  const activePreset = () => blueEdition() ? SettingsModel.BLUE : current[current.season];
+
   function applyColors() {
-    const value = current[current.season];
-    const winter = current.season === "winter";
-    const meadow = current.season === "meadow";
-    const party = current.season === "party";
+    const blue = blueEdition();
+    const value = activePreset();
+    const winter = !blue && current.season === "winter";
+    const meadow = !blue && current.season === "meadow";
+    const party = blue || current.season === "party";
     const customKhali = normalizeHex(value?.colors?.khali);
     const customLewis = normalizeHex(value?.colors?.lewis);
     const base = normalizeHex(value?.colors?.base) || DEFAULTS.colors.base;
     const appearance = root.dataset.appearance === "dark" ? "dark" : "light";
-    const darkKhali = blend(customKhali || DEFAULTS.colors.khali, "#77716F", 0.38);
-    const darkLewis = blend(customLewis || DEFAULTS.colors.lewis, "#747A76", 0.38);
+    // two blues need more of their own colour to stay distinguishable in dark mode.
+    const softening = blue ? 0.06 : 0.38;
+    const darkKhali = blend(customKhali || DEFAULTS.colors.khali, "#77716F", softening);
+    const darkLewis = blend(customLewis || DEFAULTS.colors.lewis, "#747A76", softening);
     const properties = {
       "--site-bg-top": tint(base, "#FFFCF5", 0.02),
       "--site-bg-bottom": tint(base, "#F1F3EA", 0.10),
@@ -85,8 +91,8 @@
       properties["--party-tint"] = rgb(base);
     }
     if (winter || meadow || party) {
-      const palette = party ? SettingsModel.PARTY : winter ? SettingsModel.WINTER : SettingsModel.MEADOW;
-      const inks = party ? ["#943F39", "#265C57"] : winter ? ["#564596", "#145A88"] : ["#943F39", "#2C612E"];
+      const palette = blue ? SettingsModel.BLUE : party ? SettingsModel.PARTY : winter ? SettingsModel.WINTER : SettingsModel.MEADOW;
+      const inks = blue ? ["#1F5F99", "#1D3F70"] : party ? ["#943F39", "#265C57"] : winter ? ["#564596", "#145A88"] : ["#943F39", "#2C612E"];
       for (const [name, color, deep] of [["accent", customKhali, inks[0]], ["lewis", customLewis, inks[1]]]) {
         const personal = name === "accent" ? "khali" : "lewis";
         const ink = appearance === "dark" ? blend(color, "#FFFFFF", .50)
@@ -120,7 +126,7 @@
   }
 
   window.appSettings = {
-    get current() { return normalize(current[current.season]); },
+    get current() { return normalize(activePreset()); },
     get presets() { return SettingsModel.presets(sourceValue, window.januaryYear); },
     ready: readyPromise,
     async apply(updates) {

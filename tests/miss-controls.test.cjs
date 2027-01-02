@@ -64,3 +64,42 @@ test('only normal sends change the game and historical corrections apply once', 
   await nodes.beacon.click();
   assert.deepEqual(writes, [['misses', 'lewis', 'server']]);
 });
+
+test('editions still send one miss per cooldown', async () => {
+  const nodes = {}, writes = [], store = new Map();
+  let bursts = 0;
+  function node() {
+    return {
+      classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+      setAttribute() {}, removeAttribute() {}, append() {}, appendChild() {}, replaceChildren() {},
+      addEventListener(event, handler) { this[event] = handler; }, style: {}, dataset: {},
+      getBoundingClientRect: () => ({ left: 0, top: 0, width: 250, height: 250 }),
+    };
+  }
+  const now = Date.parse('2027-01-14T12:00:00-05:00');
+  const mock = { ref: path => ({
+    on(event, fn) { if (path === '.info/serverTimeOffset') fn({ val: () => 0 }); },
+    async once() { return { forEach() {} }; },
+    async push(value) { writes.push(value.from); },
+  }) };
+  const ctx = vm.createContext({
+    document: {
+      documentElement: { dataset: { season: 'party', edition: 'blue' } },
+      getElementById: id => nodes[id] ??= node(), createElement: node, createDocumentFragment: node, addEventListener() {},
+    },
+    window: { matchMedia: () => ({ matches: true }), launchBurst() { bursts++; } }, setInterval() {}, console,
+    Date: class extends Date { static now() { return now; } },
+    currentAuthenticatedUser: () => 'lewis', initializeFirebaseDatabase: () => mock,
+    appStorage: { get: (key, fallback) => store.get(key) ?? fallback, set: (key, value) => store.set(key, value) },
+    firebase: { database: { ServerValue: { TIMESTAMP: 'server' } } },
+  });
+  for (const script of ['config', 'game-score', 'miss-history', 'app']) {
+    vm.runInContext(fs.readFileSync('assets/js/' + script + '.js', 'utf8'), ctx);
+  }
+  assert.equal(nodes.beacon.disabled, true);
+  await new Promise(resolve => setImmediate(resolve));
+  for (let tap = 0; tap < 3; tap++) await nodes.beacon.click();
+  assert.equal(bursts, 3);
+  assert.equal(nodes.beacon.disabled, false);
+  assert.deepEqual(writes, ['lewis']);
+});

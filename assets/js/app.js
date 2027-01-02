@@ -83,13 +83,23 @@ function ago(timestamp, now) {
   return new Date(timestamp).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
+const isBlaster = () => document.documentElement?.dataset.edition === "blue";
+
+function fireBlaster() {
+  beacon.classList.remove("is-firing");
+  void beacon.offsetWidth; // restart the recoil on rapid taps
+  beacon.classList.add("is-firing");
+  const bounds = beacon.getBoundingClientRect();
+  window.launchBurst?.(bounds.left + bounds.width * 0.77, bounds.top + bounds.width * 0.21);
+}
+
 function spawnParticles(count) {
   const sky = $("sky");
   if (!sky || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   sky.replaceChildren();
   const { season } = document.documentElement.dataset;
   const meadow = season === "meadow";
-  const colors = season === "party" ? ["#E98D87", "#FAC36A", "#84C1AD", "#BDA4DF", "#F6AFBC"]
+  const colors = isBlaster() ? ["#2F62A8", "#5B9BD8", "#A9D4F5", "#FFFFFF", "#8A5A38"] : season === "party" ? ["#E98D87", "#FAC36A", "#84C1AD", "#BDA4DF", "#F6AFBC"]
     : meadow ? ["#FF9785", "#FFC14D", "#F88F9A", "#98C95C", "#FFE599"] : ["#FFFFFF", "#F8FCFF", "#E8F0EC"];
   for (let index = 0; index < count; index++) {
     const leaf = document.createElement("div");
@@ -119,7 +129,9 @@ function renderBeacon(now) {
   const someoneSleeping = onCall && !!call.sleeping;
   const missesPaused = onCall && !someoneSleeping;
 
-  beacon.disabled = !historyReady || cooling || missesPaused || missSending;
+  const blocked = !historyReady || cooling || missesPaused || missSending;
+  // the click handler checks the returned value, so only allowed taps are sent.
+  beacon.disabled = isBlaster() ? !historyReady : blocked;
   beacon.classList.toggle("cooling", cooling && !missesPaused);
   beacon.classList.toggle("on-call", missesPaused);
   beaconEmoji.textContent = missesPaused ? "📞" : cooling ? "⏳" : "🤍";
@@ -128,6 +140,7 @@ function renderBeacon(now) {
   beaconTiny.classList.toggle("hidden", !cooling && !missesPaused);
   ringFg.style.display = cooling && !missesPaused ? "" : "none";
   ringFg.setAttribute("stroke-dashoffset", CIRCUMFERENCE * (1 - remaining / COOLDOWN_MS));
+  return blocked;
 }
 
 function renderPartnerClock(normalizedName, now) {
@@ -407,9 +420,10 @@ $("reset-btn").addEventListener("click", () => {
 });
 
 beacon.addEventListener("click", async () => {
+  const blaster = isBlaster();
+  if (blaster && historyReady) fireBlaster();
   if (!name || !historyReady || missSending) return;
-  renderBeacon(serverNow());
-  if (beacon.disabled) return;
+  if (renderBeacon(serverNow())) return;
   missSending = true;
   render();
   $("err").textContent = "";
@@ -420,7 +434,7 @@ beacon.addEventListener("click", async () => {
     const ev = { from: name, at: firebase.database.ServerValue.TIMESTAMP };
     await eventsRef.push(ev);
     appStorage.set("ily:lastSent", serverNow());
-    spawnParticles(36);
+    if (!blaster) spawnParticles(36);
     render();
     renderFeed();
   } catch (error) {

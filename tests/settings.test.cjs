@@ -227,3 +227,54 @@ test('the birthday month follows toronto midnight and keeps pakku’s day separa
   tick();
   assert.equal(dataset.season, 'birthday');
 });
+
+test('the edition flag follows its configured window without saving over anything', () => {
+  let now = '2027-01-14T04:59:59Z';
+  let tick;
+  const stored = new Map();
+  const dataset = {};
+  const events = [];
+  const window = { dispatchEvent: event => events.push([event.type, dataset.edition]) };
+  const context = vm.createContext({
+    window, Event,
+    Date: class extends Date { constructor() { super(now); } },
+    document: { documentElement: { dataset }, querySelector() {}, addEventListener() {} },
+    localStorage: { getItem: key => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value) },
+    setInterval(callback) { tick = callback; },
+  });
+  vm.runInContext(readFileSync('assets/js/seasonal-theme.js', 'utf8'), context);
+  const at = time => { now = time; tick(); return [dataset.season, dataset.edition]; };
+  assert.deepEqual([dataset.season, dataset.edition], ['party', undefined]);
+  assert.deepEqual(at('2027-01-14T05:00:00Z'), ['party', 'blue']);
+  assert.deepEqual(events.at(-1), ['january-change', 'blue']);
+  assert.equal(stored.size, 0);
+  window.setSiteSeason('winter');
+  assert.deepEqual([dataset.season, dataset.edition], ['party', 'blue']);
+  assert.deepEqual(at('2027-01-15T05:00:00Z'), ['winter', undefined]);
+  window.setSiteSeason('party');
+  assert.deepEqual(at('2027-02-01T04:59:59Z'), ['party', 'blue']);
+  assert.deepEqual(at('2027-02-01T05:00:00Z'), ['meadow', undefined]);
+});
+
+test('editions change the live palette and house but not the saved presets', () => {
+  let subscription;
+  const styles = new Map();
+  const window = { januaryYear: '2027', dispatchEvent() {}, addEventListener() {} };
+  const context = vm.createContext({
+    window, SettingsModel: model, console,
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+    isAppAuthenticated: () => true,
+    initializeFirebaseDatabase: () => ({ ref: () => ({ on: (event, handler) => { subscription = handler; } }) }),
+    document: {
+      documentElement: { dataset: { edition: 'blue' }, style: { setProperty: (key, value) => styles.set(key, value), removeProperty: key => styles.delete(key) } },
+      getElementById: () => null,
+    },
+    CustomEvent: class {},
+  });
+  vm.runInContext(readFileSync('assets/js/shared-settings.js', 'utf8'), context);
+  subscription({ val: () => ({ party: { house: 'temple', colors: { khali: '#112233' } } }) });
+  assert.deepEqual(window.appSettings.current, model.BLUE);
+  assert.equal(styles.get('--yellow'), model.BLUE.colors.khali);
+  assert.equal(window.appSettings.presets.party.house, 'temple');
+  assert.equal(window.appSettings.presets.party.colors.khali, '#112233');
+});

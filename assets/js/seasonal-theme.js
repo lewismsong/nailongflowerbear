@@ -1,5 +1,6 @@
 (() => {
   "use strict";
+  const BLUE_START = 14;
   let season = "meadow";
   let januaryChoice;
   try {
@@ -38,9 +39,17 @@
       window.dispatchEvent(new Event("january-change"));
     }
     const januaryTheme = januaryChoice?.year === januaryYear ? januaryChoice.theme : "party";
-    const theme = birthday ? "birthday" : januaryYear ? januaryTheme : season;
-    if (document.documentElement.dataset.season === theme) return;
-    document.documentElement.dataset.season = theme;
+    const blue = Boolean(januaryYear) && (Number(day) === BLUE_START
+      || (Number(day) > BLUE_START && januaryTheme === "party"));
+    const theme = birthday ? "birthday" : blue ? "party" : januaryYear ? januaryTheme : season;
+    const root = document.documentElement;
+    const editionChanged = (root.dataset.edition === "blue") !== blue;
+    if (root.dataset.season === theme && !editionChanged) return;
+    root.dataset.season = theme;
+    if (blue) root.dataset.edition = "blue";
+    else delete root.dataset.edition;
+    // pages left open overnight refresh their colours and house too.
+    if (editionChanged) window.dispatchEvent(new Event("january-change"));
     dressPoofy();
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = getComputedStyle(document.documentElement).getPropertyValue("--bg-bottom").trim();

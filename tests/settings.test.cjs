@@ -252,7 +252,9 @@ test('the edition flag follows its configured window without saving over anythin
   assert.deepEqual([dataset.season, dataset.edition], ['party', 'blue']);
   assert.deepEqual(at('2027-01-15T05:00:00Z'), ['winter', undefined]);
   window.setSiteSeason('party');
-  assert.deepEqual(at('2027-02-01T04:59:59Z'), ['party', 'blue']);
+  assert.deepEqual(at('2027-01-18T04:59:59Z'), ['party', 'blue']);
+  assert.deepEqual(at('2027-01-18T05:00:00Z'), ['party', undefined]);
+  assert.deepEqual(events.at(-1), ['january-change', undefined]);
   assert.deepEqual(at('2027-02-01T05:00:00Z'), ['meadow', undefined]);
 });
 

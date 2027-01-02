@@ -1,6 +1,7 @@
 (() => {
   "use strict";
   const BLUE_START = 14;
+  const BLUE_END = 17;
   let season = "meadow";
   let januaryChoice;
   try {
@@ -40,7 +41,7 @@
     }
     const januaryTheme = januaryChoice?.year === januaryYear ? januaryChoice.theme : "party";
     const blue = Boolean(januaryYear) && (Number(day) === BLUE_START
-      || (Number(day) > BLUE_START && januaryTheme === "party"));
+      || (Number(day) > BLUE_START && Number(day) <= BLUE_END && januaryTheme === "party"));
     const theme = birthday ? "birthday" : blue ? "party" : januaryYear ? januaryTheme : season;
     const root = document.documentElement;
     const editionChanged = (root.dataset.edition === "blue") !== blue;

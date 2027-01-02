@@ -5,14 +5,10 @@
     catStartedAt: "ily:pixelCatStartedAt",
     catPosition: "ily:pixelCatPosition",
     housePosition: "ily:pixelHousePosition",
-    catSleep: "ily:pixelCatSleep",
   };
   const EDGE = 8;
   const CAT_SPEED = 22;
-  const CAT_HOME_SPEED = 72;
   const SAVE_INTERVAL = 500;
-  const SLEEP_DELAY = { minimum: 30000, maximum: 90000 };
-  const SLEEP_DURATION = { minimum: 16000, maximum: 32000 };
   const HEART_COLORS = ["#E86A85", "#FF8FA5", "#FFC94D"];
   const CAT_BEHAVIORS = [
     { name: "walking", duration: 7000 },
@@ -35,7 +31,6 @@
       <span class="pixel-cat-sprite"></span>
     </span>`;
   const HOUSE_MARKUP = `
-    <span class="pixel-house-zzz" aria-hidden="true"><span>z</span><span>z</span><span>z</span></span>
     <img class="pixel-house-image" alt="" draggable="false" />`;
   const HEART_MARKUP = `
     <svg viewBox="0 0 7 6" shape-rendering="crispEdges" aria-hidden="true">
@@ -54,10 +49,6 @@
     const startedAt = Date.now();
     appStorage.set(STORAGE_KEYS.catStartedAt, startedAt);
     return startedAt;
-  }
-
-  function randomDuration({ minimum, maximum }) {
-    return Math.round(minimum + Math.random() * (maximum - minimum));
   }
 
   function getPixelCatBehavior(elapsedTime) {
@@ -214,6 +205,34 @@
 
   window.CompanionDraggable = PersistentDraggable;
 
+  // a pet can roam, stay in its own room or occupy one classroom chair.
+  window.attachPetRoom = (pet, key, home) => {
+    const saved = appStorage.getJson(key, {});
+    const seated = [0, 1, 2].includes(saved.classroomSeat);
+    if (window.ClassroomSeat && !saved.inside) {
+      return new window.ClassroomSeat(pet, key, seated ? saved.classroomSeat : null);
+    }
+    if (home && !seated) return home();
+    pet.cat.hidden = seated || saved.inside === true;
+    if (seated && home) {
+      document.querySelector(".room-location").hidden = false;
+    }
+    return null;
+  };
+
+  // refresh a cached page only if a pet moved between rooms while it was away.
+  function roomLocations() {
+    return ["ily:pakkuSandbox", "ily:daisyPark"].map(key => {
+      const room = appStorage.getJson(key, {});
+      return room.inside ? "home" : room.classroomSeat ?? "out";
+    }).join(",");
+  }
+  let lastLocations;
+  window.addEventListener("pagehide", () => { lastLocations = roomLocations(); });
+  window.addEventListener("pageshow", event => {
+    if (event.persisted && lastLocations !== roomLocations()) window.location.reload();
+  });
+
   class PixelCompanions {
     constructor() {
       this.house = createButton("pixel-house", "drag the house or select it to make it shake", HOUSE_MARKUP);
@@ -229,22 +248,16 @@
       this.direction = this.storedCatPosition
         ? (this.storedCatPosition.direction === -1 ? -1 : 1)
         : this.initialCatState.direction;
-      this.sleepState = "awake";
-      this.sleepUntil = 0;
-      this.nextSleepAt = 0;
-      this.wakeTapCount = 0;
       this.previousBehavior = "";
       this.previousFrameTime = performance.now();
       this.lastSavedAt = 0;
 
       this.createDraggables();
-      this.restoreSleepState();
       this.attachEvents();
       this.clampAndRender();
-      this.sandbox = window.PakkuSandbox ? new window.PakkuSandbox(this) : null;
-      this.parkedInSandbox = !this.sandbox && appStorage.getJson("ily:pakkuSandbox", {}).inside === true;
-      this.cat.hidden = this.parkedInSandbox;
-      if (!this.parkedInSandbox) requestAnimationFrame((frameTime) => this.update(frameTime));
+      this.sandbox = window.attachPetRoom(this, "ily:pakkuSandbox",
+        window.PakkuSandbox && (() => new window.PakkuSandbox(this)));
+      if (!this.cat.hidden) requestAnimationFrame((frameTime) => this.update(frameTime));
     }
 
     calculateInitialCatState() {
@@ -265,18 +278,12 @@
         storedPosition: this.storedCatPosition,
         initialPosition: this.initialCatState,
         getExtraState: () => ({ direction: this.direction }),
-        onDragStart: () => {
-          this.sandbox?.beginDrag();
-          if (this.sleepState === "going-home") this.scheduleNextSleep();
-        },
+        onDragStart: () => this.sandbox?.beginDrag?.(),
         onCancel: () => this.sandbox?.cancelDrag(),
         onDrop: () => {
-          if (this.catDrag.dragged && this.isCatOverHouse()) {
-            this.sendToPlayroom();
-            return true;
-          }
+          if (!this.catDrag.dragged) return false;
           const park = document.getElementById("daisy-park");
-          if (park && this.catDrag.dragged) {
+          if (park) {
             const r = park.getBoundingClientRect(), c = this.cat.getBoundingClientRect();
             const x = c.left + c.width / 2, y = c.top + c.height / 2;
             if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
@@ -284,10 +291,7 @@
               return true;
             }
           }
-          if (this.sandbox && this.catDrag.dragged && this.sandbox.drop()) return true;
-          if (!this.isCatOverHouse()) return false;
-          this.enterHouse();
-          return true;
+          return this.sandbox?.drop() || false;
         },
       });
 
@@ -300,103 +304,11 @@
       });
     }
 
-    sendToPlayroom() {
-      this.setSleepingAppearance(false);
-      this.scheduleNextSleep();
-      if (this.sandbox) {
-        this.sandbox.beginDrag();
-        this.sandbox.inside = true;
-        this.sandbox.x = .2;
-        this.sandbox.y = .8;
-        this.sandbox.activate();
-        this.sandbox.place();
-        this.sandbox.save();
-
-      } else {
-        appStorage.setJson("ily:pakkuSandbox", { inside: true, x: .2, y: .8 });
-        window.location.assign("pakku.html");
-      }
-    }
-
-    restoreSleepState() {
-      const storedSleep = appStorage.getJson(STORAGE_KEYS.catSleep, {});
-      const now = Date.now();
-      if (Number.isFinite(storedSleep.sleepUntil) && storedSleep.sleepUntil > now) {
-        this.sleepState = "sleeping";
-        this.sleepUntil = storedSleep.sleepUntil;
-        this.setSleepingAppearance(true);
-        return;
-      }
-      this.nextSleepAt = Number.isFinite(storedSleep.nextSleepAt) && storedSleep.nextSleepAt > now
-        ? storedSleep.nextSleepAt
-        : now + randomDuration(SLEEP_DELAY);
-      this.saveSleepState();
-    }
-
-    saveSleepState() {
-      appStorage.setJson(STORAGE_KEYS.catSleep, {
-        nextSleepAt: this.sleepState === "awake" ? this.nextSleepAt : 0,
-        sleepUntil: this.sleepState === "sleeping" ? this.sleepUntil : 0,
-      });
-    }
-
-    scheduleNextSleep() {
-      this.sleepState = "awake";
-      this.sleepUntil = 0;
-      this.nextSleepAt = Date.now() + randomDuration(SLEEP_DELAY);
-      this.saveSleepState();
-    }
-
     updateHouse(selection) {
       const house = SettingsModel.HOUSES[selection];
-      this.houseName = house.label;
       this.house.dataset.house = selection;
       this.house.querySelector("img").src = house.image;
-      this.updateHouseLabel(this.house.classList.contains("sleeping"));
-    }
-
-    updateHouseLabel(sleeping) {
-      this.house.setAttribute("aria-label", sleeping
-        ? `Pakku is sleeping; select the ${this.houseName} twice to wake him or drag it`
-        : `drag the ${this.houseName} or select it to make it shake`);
-    }
-
-    setSleepingAppearance(sleeping) {
-      this.cat.classList.toggle("in-house", sleeping);
-      this.house.classList.toggle("sleeping", sleeping);
-      this.updateHouseLabel(sleeping);
-    }
-
-    enterHouse() {
-      this.sleepState = "sleeping";
-      this.sleepUntil = Date.now() + randomDuration(SLEEP_DURATION);
-      this.wakeTapCount = 0;
-      this.setSleepingAppearance(true);
-      this.saveSleepState();
-    }
-
-    wakeCat() {
-      if (this.sleepState !== "sleeping") return;
-      this.setSleepingAppearance(false);
-      this.wakeTapCount = 0;
-      this.direction = 1;
-      this.catDrag.setPosition(
-        this.houseDrag.x + this.house.offsetWidth * 0.5 - this.cat.offsetWidth / 2,
-        this.houseDrag.bottom + this.house.offsetHeight * 0.14,
-      );
-      this.catDrag.save();
-      this.scheduleNextSleep();
-    }
-
-    isCatOverHouse() {
-      const catBounds = this.cat.getBoundingClientRect();
-      const houseBounds = this.house.getBoundingClientRect();
-      const catCenterX = catBounds.left + catBounds.width / 2;
-      const catCenterY = catBounds.top + catBounds.height / 2;
-      return catCenterX >= houseBounds.left
-        && catCenterX <= houseBounds.right
-        && catCenterY >= houseBounds.top
-        && catCenterY <= houseBounds.bottom;
+      this.house.setAttribute("aria-label", `drag the ${house.label} or select it to make it shake`);
     }
 
     shakeHouse() {
@@ -406,7 +318,7 @@
 
     attachEvents() {
       this.cat.addEventListener("click", () => {
-        if (this.catDrag.consumeSuppressedClick() || this.sleepState === "sleeping") return;
+        if (this.catDrag.consumeSuppressedClick()) return;
         releasePixelHearts(this.cat);
       });
 
@@ -414,9 +326,6 @@
         if (this.houseDrag.consumeSuppressedClick()) return;
         this.shakeHouse();
         releasePixelHearts(this.house);
-        if (this.sleepState !== "sleeping") return;
-        this.wakeTapCount++;
-        if (this.wakeTapCount === 2) setTimeout(() => this.wakeCat(), 180);
       });
 
       this.house.addEventListener("animationend", (event) => {
@@ -425,7 +334,7 @@
 
       window.addEventListener("resize", () => this.clampAndRender(true));
       window.addEventListener("pagehide", () => {
-        this.catDrag.save();
+        if (!this.cat.hidden && !this.sandbox?.inside) this.catDrag.save();
         this.houseDrag.save();
       });
     }
@@ -437,30 +346,10 @@
       this.houseDrag.render();
       this.cat.style.setProperty("--cat-direction", String(this.direction));
       if (save) {
-        this.catDrag.save();
+        if (this.sandbox?.inside) this.sandbox.place();
+        else if (!this.cat.hidden) this.catDrag.save();
         this.houseDrag.save();
       }
-    }
-
-    moveCatHome(frameDuration) {
-      const targetX = this.houseDrag.x + this.house.offsetWidth * 0.5 - this.cat.offsetWidth / 2;
-      const targetBottom = this.houseDrag.bottom + this.house.offsetHeight * 0.14;
-      const deltaX = targetX - this.catDrag.x;
-      const deltaBottom = targetBottom - this.catDrag.bottom;
-      const distance = Math.hypot(deltaX, deltaBottom);
-
-      if (distance <= 3 || this.reducedMotion.matches) {
-        this.catDrag.setPosition(targetX, targetBottom);
-        this.enterHouse();
-        return;
-      }
-
-      const travel = Math.min(distance, CAT_HOME_SPEED * frameDuration);
-      this.catDrag.setPosition(
-        this.catDrag.x + deltaX / distance * travel,
-        this.catDrag.bottom + deltaBottom / distance * travel,
-      );
-      if (Math.abs(deltaX) > 1) this.direction = deltaX > 0 ? 1 : -1;
     }
 
     moveCatNormally(behavior, frameDuration) {
@@ -481,27 +370,14 @@
       const now = Date.now();
       const frameDuration = Math.min(Math.max(frameTime - this.previousFrameTime, 0), 50) / 1000;
       this.previousFrameTime = frameTime;
-      let behavior = getPixelCatBehavior(now - this.startedAt);
+      const behavior = getPixelCatBehavior(now - this.startedAt);
 
-      if (this.parkedInSandbox || this.sandbox?.update(frameTime, frameDuration, behavior)) {
+      if (this.sandbox?.update(frameTime, frameDuration, behavior)) {
         requestAnimationFrame((nextFrameTime) => this.update(nextFrameTime));
         return;
       }
 
-      if (this.sleepState === "awake" && now >= this.nextSleepAt && !this.catDrag.isDragging) {
-        this.sleepState = "going-home";
-        this.wakeTapCount = 0;
-      }
-
-      if (this.sleepState === "sleeping") {
-        if (now >= this.sleepUntil) this.wakeCat();
-      } else if (this.sleepState === "going-home" && !this.catDrag.isDragging) {
-        behavior = { name: "walking" };
-        this.moveCatHome(frameDuration);
-      } else {
-        this.moveCatNormally(behavior, frameDuration);
-      }
-
+      this.moveCatNormally(behavior, frameDuration);
       this.cat.style.setProperty("--cat-direction", String(this.direction));
       if (behavior.name !== this.previousBehavior) {
         this.cat.dataset.behavior = behavior.name;

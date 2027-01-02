@@ -13,7 +13,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 .pixel-cat.dragging { cursor: grabbing; }
-.pixel-cat.in-house { visibility: hidden; pointer-events: none; }
 .pixel-cat-direction { display: block; width: 100%; height: 100%; transform: scaleX(var(--cat-direction, 1)); }
 .pixel-cat-sprite {
   display: block;
@@ -83,23 +82,6 @@
 :root[data-appearance="dark"] .pixel-house {
   filter: drop-shadow(0 4px 3px rgba(0,0,0,.34)) drop-shadow(0 0 7px rgba(255, 224, 154, .38)) drop-shadow(0 0 15px rgba(186, 216, 193, .18));
 }
-.pixel-house-zzz {
-  display: none;
-  position: absolute;
-  z-index: 2;
-  top: -12px;
-  left: 70%;
-  color: var(--blue-deep);
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -2px;
-  pointer-events: none;
-}
-.pixel-house.sleeping .pixel-house-zzz { display: flex; align-items: flex-end; gap: 1px; }
-.pixel-house-zzz span { opacity: 0; animation: pixelHouseZzz 2.1s steps(4, end) infinite; }
-.pixel-house-zzz span:nth-child(2) { font-size: 17px; animation-delay: 0.35s; }
-.pixel-house-zzz span:nth-child(3) { font-size: 20px; animation-delay: 0.7s; }
 .pixel-house.shaking { animation: pixelHouseShake 0.32s ease-in-out; }
 .pixel-house:focus-visible { border-radius: 10px; outline: 2px solid var(--yellow-deep); outline-offset: 3px; }
 
@@ -157,7 +139,6 @@
 }
 @keyframes pixelCatLove { 0%, 100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-7px) scale(1.04); } 65% { transform: translateY(-2px) scale(0.98); } }
 @keyframes pixelHouseShake { 0%, 100% { transform: translateX(0) rotate(0); } 25% { transform: translateX(-2px) rotate(-0.7deg); } 50% { transform: translateX(2px) rotate(0.7deg); } 75% { transform: translateX(-1px) rotate(-0.35deg); } }
-@keyframes pixelHouseZzz { 0%, 18% { opacity: 0; transform: translate(0, 3px); } 28%, 72% { opacity: 1; } 100% { opacity: 0; transform: translate(4px, -12px); } }
 @keyframes pixelCatHeartFloat {
   0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
   12% { opacity: 1; }
@@ -203,8 +184,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pixel-cat-sprite, .pixel-daisy-sprite, .pixel-house-zzz span { animation: none !important; }
-  .pixel-house.sleeping .pixel-house-zzz span { opacity: 1; }
+  .pixel-cat-sprite, .pixel-daisy-sprite { animation: none !important; }
   .pixel-house.shaking { animation: pixelHouseShake 0.18s ease-in-out; }
   .pixel-cat-heart { animation-duration: 0.7s; animation-timing-function: ease-out; }
 }
+
+.room-location { text-align: center; font-size: 14px; color: var(--muted); }
+.room-location a { color: var(--yellow-deep); }

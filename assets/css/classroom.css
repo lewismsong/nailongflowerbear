@@ -1,0 +1,32 @@
+.classroom-page { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+.classroom-main {
+  width: min(100% - 40px, 720px);
+  margin: clamp(24px, 5vh, 44px) auto 0;
+  text-align: center;
+}
+.classroom-main h1 { margin: 0 0 25px; font: 700 clamp(28px, 6vw, 42px) 'Fraunces', Georgia, serif; }
+#classroom {
+  position: relative;
+  overflow: hidden;
+  border-radius: clamp(12px, 2.5vw, 20px);
+  background: #f9c997;
+  box-shadow: 0 0 0 6px #b4cc84, 0 5px 0 6px #748f50, 0 16px 24px #75421829;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.classroom-scene { display: block; width: 100%; height: auto; }
+.classmate {
+  position: absolute;
+  bottom: 39.8%;
+  width: 12%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px 1px #63240840);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.kaia { left: 19.6%; width: 11.6%; }
+.poofy { left: 50%; width: 14%; }
+.yuki { left: 80.4%; width: 12.4%; }
+#classroom-status { margin: 24px 0 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+#classroom-status a { color: var(--yellow-deep); }
+.classroom-page .pixel-cat, .classroom-page .pixel-daisy { z-index: 61; }

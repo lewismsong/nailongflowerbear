@@ -54,8 +54,6 @@
     }
 
     activate() {
-      this.pet.setSleepingAppearance(false);
-      this.pet.scheduleNextSleep();
       this.pet.cat.classList.add('in-sandbox');
       this.pet.cat.setAttribute('aria-label', 'Pakku at home; drag him onto a toy or out to explore');
     }
@@ -113,7 +111,6 @@
       this.pet.cat.classList.remove('in-castle');
       this.castle.dataset.peek = '';
       this.pet.cat.setAttribute('aria-label', 'drag Pakku or select him to send some love');
-      this.pet.scheduleNextSleep();
       this.pet.catDrag.setPosition(this.pet.catDrag.x, keepDropPosition ? this.pet.catDrag.bottom : 8);
       this.pet.previousBehavior = '';
       this.pet.catDrag.save();

@@ -85,13 +85,18 @@ bear-tab-nav { display: flex; flex-direction: column; align-items: center; gap: 
 .bear-tab-brand { margin: 0 auto 4px; color: var(--muted); font-size: 11px; letter-spacing: 1px; text-align: center; }
 
 /* Keep all picture links reachable on narrow screens. */
-.bear-tab-bar { width: min(100%, 620px); padding-inline: 8px; }
+.bear-tab-bar { width: min(100%, 692px); padding-inline: 8px; }
 .bear-tab { flex: 1 1 0; min-width: 0; max-width: 88px; }
 .bear-tab-icon, .bear-tab-image { width: 100%; height: auto; aspect-ratio: 88 / 82; }
 .bear-tab-label { line-height: 1.25; text-align: center; }
-@media (max-width: 620px) {
+@media (max-width: 692px) {
   .bear-tab-bar { gap: 5px; align-items: flex-start; }
   .bear-tab-icon { font-size: clamp(24px, 7vw, 42px); }
+}
+
+@media (max-width: 390px) {
+  .bear-tab-bar { padding-inline: 4px; gap: 3px; }
+  .bear-tab-label { font-size: clamp(8px, 2.5vw, 10px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

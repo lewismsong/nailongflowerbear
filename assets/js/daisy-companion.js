@@ -29,20 +29,12 @@
         storageKey: POSITION_KEY,
         initialPosition: { x: 110, bottom: 8 },
         getExtraState: () => ({ direction: this.direction }),
-        onDragStart: () => { this.howlingUntil = 0; this.sandbox?.beginDrag(); },
+        onDragStart: () => { this.howlingUntil = 0; this.sandbox?.beginDrag?.(); },
         onCancel: () => this.sandbox?.cancelDrag(),
         onDrop: () => {
           if (!this.catDrag.dragged) return false;
-          const tree = document.querySelector(".pixel-house");
           const c = this.cat.getBoundingClientRect();
           const x = c.left + c.width / 2, y = c.top + c.height / 2;
-          if (tree) {
-            const t = tree.getBoundingClientRect();
-            if (x >= t.left && x <= t.right && y >= t.top && y <= t.bottom) {
-              this.sendToPlayroom();
-              return true;
-            }
-          }
           const otherRoom = document.getElementById("pakku-sandbox");
           if (otherRoom) {
             const r = otherRoom.getBoundingClientRect();
@@ -54,46 +46,24 @@
           return this.sandbox?.drop() || false;
         }
       });
-      const legacy = appStorage.getJson("ily:samoyedPosition", {});
-      this.sandbox = this.area && window.DaisyPark ? new window.DaisyPark(this, {
-        storageKey: ROOM_KEY, name: "Daisy", pronoun: "her",
-        initialState: { inside: true, x: legacy.x ?? .68, y: legacy.y ?? .7 }
-      }) : null;
-      const room = appStorage.getJson(ROOM_KEY, { inside: !Number.isFinite(saved.x) });
-      this.cat.hidden = !this.sandbox && room.inside;
-      if (this.sandbox) { this.sandbox.save(); if (this.sandbox.inside) this.sandbox.place(); }
+      this.sandbox = window.attachPetRoom(this, ROOM_KEY, this.area && window.DaisyPark && (() =>
+        new window.DaisyPark(this, { storageKey: ROOM_KEY, initialState: { inside: false } })));
       this.cat.addEventListener("click", () => {
         if (this.catDrag.consumeSuppressedClick()) return;
-        this.sandbox?.beginDrag();
+        this.sandbox?.beginDrag?.();
         this.howlingUntil = performance.now() + 3200;
       });
       window.addEventListener("resize", () => {
         if (this.sandbox?.inside) this.sandbox.place();
         else { this.catDrag.clamp(); this.catDrag.render(); }
       });
-      window.addEventListener("pagehide", () => { this.catDrag.save(); this.sandbox?.save(); });
-      this.catDrag.clamp();
-      this.catDrag.render();
+      window.addEventListener("pagehide", () => {
+        if (!this.cat.hidden && !this.sandbox?.inside) this.catDrag.save();
+        if (this.sandbox?.inside) this.sandbox.save();
+      });
+      if (this.sandbox?.inside) this.sandbox.place();
+      else { this.catDrag.clamp(); this.catDrag.render(); }
       if (!this.cat.hidden) requestAnimationFrame(time => this.update(time));
-    }
-
-    // the shared playroom uses these hooks for pakku's sleep behavior.
-    setSleepingAppearance() {}
-    scheduleNextSleep() {}
-
-    sendToPlayroom() {
-      if (this.sandbox) {
-        this.sandbox.beginDrag();
-        this.sandbox.inside = true;
-        this.sandbox.x = .68;
-        this.sandbox.y = .7;
-        this.sandbox.activate();
-        this.sandbox.place();
-        this.sandbox.save();
-      } else {
-        appStorage.setJson(ROOM_KEY, { inside: true, x: .68, y: .7 });
-        window.location.assign("daisy.html");
-      }
     }
 
     update(time) {
